@@ -4,85 +4,124 @@ Interactive poultry laboratory surveillance dashboard for Institut Teknologi Ung
 
 ## Project Goal
 
-Build a presentation-first, interactive web/PWA dashboard that helps management quickly understand poultry laboratory surveillance findings, especially positive laboratory detections, recurring locations, sample points, pathogens and year-to-year patterns.
+ITUSurv is a presentation-first, interactive web/PWA dashboard that helps management understand poultry laboratory surveillance findings, especially positive laboratory detections, recurring locations, sample points, organisms and year-to-year patterns.
 
-The dashboard is intended for large-screen presentation on projectors and 60-inch TVs, while remaining usable on desktop and mobile devices.
+The dashboard is designed for large-screen presentation on projectors and 60-inch TVs while remaining usable on desktop and mobile devices.
+
+## Production Status
+
+**Current frontend release: v1.3.0**
+
+Production dashboard:
+
+`https://itumelaka.github.io/itusurv/`
+
+Current audited dashboard coverage: **2023, 2024 and 2025**.
+
+Current dataset status: **PROVISIONAL** pending continued historical evidence reconciliation.
+
+Validated all-years surveillance baseline as of 28 August 2026:
+
+- 32 positive sample points
+- 15 positive laboratory events
+- 9 locations involved
+- 10 distinct findings
+- 15 verified positive events
+- 1 pending-review event
+- 94% audit-scope evidence coverage
+
+These values are derived dynamically from the audited surveillance API and are not hardcoded into the frontend.
 
 ## Core Questions
 
-The project is designed to answer:
+The dashboard is designed to answer:
 
 1. What organisms or laboratory findings are detected most frequently?
 2. Which locations are repeatedly associated with positive findings?
-3. Which sample types or sample points are most frequently positive?
+3. Which sample points are most frequently positive?
 4. How often do positive findings recur within a year and across years?
-5. Are there recurring hotspots that deserve attention?
-6. How do patterns differ between bacteria, viruses and other laboratory findings?
+5. Are there recurring surveillance signals that deserve attention?
+6. How do patterns differ between selected years and locations?
+7. Are there evidence gaps or records that remain under review?
 
-## Current Scope
+## Current Architecture
 
-Initial source coverage: **2021–2026**.
+```text
+Google Sheets / Google Drive evidence
+                |
+                v
+       Google Apps Script audit API
+                |
+                v
+     Normalised audited event dataset
+                |
+                v
+       GitHub Pages / PWA frontend
+                |
+                +--> KPI / trends / rankings
+                +--> AI Assist audited intelligence
+```
 
-Primary source materials include:
+The browser fetches the complete supported-year dataset from the production Google Apps Script endpoint. Year filtering is then performed locally for fast interaction. `Refresh Data` reloads the latest audited source dataset.
 
-- master laboratory-results spreadsheet;
-- laboratory report PDFs stored in Google Drive;
-- existing folders containing identified positive cases;
-- serotyping, bacteriology, virology and related laboratory reports.
+## AI Assist
 
-The initial build focuses on **data audit and correct interpretation before visualisation**.
+ITUSurv v1.3.0 includes **AI ASSIST · AUDITED MODE**.
 
-## Product Direction
+The current implementation is **deterministic audited intelligence**, not a generative LLM. It provides:
 
-- Custom web application / PWA
-- GitHub Pages deployment
-- Static-first architecture
-- 16:9 presentation-first layout, with 1920×1080 as the primary display target
-- Dark navy / teal / emerald visual language with restrained amber highlights
-- Large typography suitable for projectors and large TVs
-- Smooth, subtle animation rather than decorative motion
-- Interactive filters by year, pathogen, location and sample type
-- Offline-friendly application shell and last-known dataset where practical
+- supported Malay/English surveillance questions;
+- executive summary generation;
+- current-view explanation;
+- deterministic risk-signal identification;
+- recurring location and finding analysis;
+- year comparison;
+- evidence and pending-review interpretation.
 
-## Important Data Principle
+It uses no external AI API, API key, paid service or cloud AI function.
 
-A laboratory result must not be classified as a disease-positive event merely because a value exists.
+The AI Assist interface is intentionally **LLM-ready**. A future generative model can be connected through a secure server-side API without redesigning the dashboard. Any future LLM integration must preserve audited data context, privacy controls and the existing classification safeguards.
 
-For example, bacteriological isolation/detection and confirmed molecular-positive findings may qualify as positive detections, while serology or antibody titres such as AI/ND HI titres require separate interpretation.
+## Important Interpretation Principles
 
-Classification rules are documented in [`POSITIVE_CLASSIFICATION_RULES.md`](POSITIVE_CLASSIFICATION_RULES.md).
+- A **positive sample point** is not the same as a **positive laboratory event**.
+- Multiple positive samples in one laboratory event count as multiple sample points but one event.
+- Serology / titre data such as AI/ND HI values are not automatically treated as direct pathogen-positive events.
+- Recurring detection is a surveillance signal; it does not by itself confirm outbreak, transmission or causality.
+- `MVZT0048/24` remains `PENDING_REVIEW`, is excluded from positive KPI and has no qualifying attachment under the current audit decision.
+- Source laboratory records remain authoritative; the normalised audited dataset is the dashboard analytical source of truth.
 
-## Planned Dashboard Views
+## Product Features
 
-1. **Executive Overview** — key metrics and overall positive trend.
-2. **Where Are The Positives?** — locations, sample points and hotspot analysis.
-3. **What Are We Detecting?** — organisms, pathogen groups and serotypes.
-4. **Recurring Hotspots** — repeated positive events over time.
-
-## Project Status
-
-**Phase 1 — Data Audit / Project Foundation**
-
-No production statistics should be treated as final until the source audit, normalisation and positive-classification rules are completed.
+- Dark command-centre presentation interface
+- Responsive desktop / projector / mobile layout
+- Year, pathogen and location filtering
+- KPI cards and surveillance trends
+- Location hotspot and finding rankings
+- Evidence and data-quality indicators
+- Pending-review audit visibility
+- AI Assist deterministic intelligence
+- PWA manifest and service-worker cache
+- Live Google Apps Script data refresh
 
 ## Documentation
 
-- [`PROJECT_CHARTER.md`](PROJECT_CHARTER.md)
-- [`ARCHITECTURE.md`](ARCHITECTURE.md)
-- [`DATA_MODEL.md`](DATA_MODEL.md)
-- [`POSITIVE_CLASSIFICATION_RULES.md`](POSITIVE_CLASSIFICATION_RULES.md)
-- [`DATA_NORMALISATION.md`](DATA_NORMALISATION.md)
-- [`DASHBOARD_SPEC.md`](DASHBOARD_SPEC.md)
-- [`DEVELOPMENT_PLAN.md`](DEVELOPMENT_PLAN.md)
-- [`DECISIONS.md`](DECISIONS.md)
-- [`SOURCE_AUDIT.md`](SOURCE_AUDIT.md)
+- `PROJECT_CHARTER.md`
+- `ARCHITECTURE.md`
+- `DATA_MODEL.md`
+- `POSITIVE_CLASSIFICATION_RULES.md`
+- `DATA_NORMALISATION.md`
+- `DASHBOARD_SPEC.md`
+- `DEVELOPMENT_PLAN.md`
+- `DECISIONS.md`
+- `SOURCE_AUDIT.md`
+- `README_COMMAND_CENTRE.md`
+- `docs/2023_AUDIT_NOTE.md`
 
 ## Repository
 
 Repository: `itumelaka/itusurv`
 
-Planned GitHub Pages path:
+GitHub Pages:
 
 `https://itumelaka.github.io/itusurv/`
-
-GitHub Pages should only be enabled after the first dashboard build is validated.

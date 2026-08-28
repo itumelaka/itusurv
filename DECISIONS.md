@@ -2,145 +2,110 @@
 
 This file records significant project decisions and the reasons behind them.
 
----
-
 ## D001 — Build a Custom Web/PWA Dashboard
 
 **Decision:** Use a custom web application / PWA.
 
-**Reason:**
-
-The dashboard must be presentation-oriented, highly interactive, visually polished and capable of controlled animation.
-
-A generic BI layout would reduce control over the experience.
+**Reason:** Presentation-oriented, highly interactive, visually controlled and suitable for large displays.
 
 **Status:** Accepted.
-
----
 
 ## D002 — Use GitHub Pages
 
-**Decision:** Use GitHub Pages as the initial production host.
+**Decision:** Use GitHub Pages as the production frontend host.
 
-**Reason:**
+Production URL: `https://itumelaka.github.io/itusurv/`
 
-- simple deployment;
-- suitable for static frontend;
-- no server administration;
-- works well with a PWA;
-- stable presentation URL.
-
-Planned URL:
-
-`https://itumelaka.github.io/itusurv/`
-
-**Status:** Accepted.
-
----
+**Status:** Accepted and implemented.
 
 ## D003 — Repository Name
 
 **Decision:** Repository name is `itusurv`.
 
-**Reason:**
-
-Short, memorable and suitable for a clean GitHub Pages URL.
-
 **Status:** Accepted.
-
----
 
 ## D004 — Presentation-First Design
 
-**Decision:** 16:9 large-screen presentation is the primary UI target.
+**Decision:** 16:9 projector / large-TV presentation is the primary UI target, with responsive desktop/mobile fallback.
 
-**Reason:**
-
-The dashboard is intended to be presented using an LCD projector or 60-inch TV.
-
-**Status:** Accepted.
-
----
+**Status:** Accepted and implemented.
 
 ## D005 — Visual Direction
 
-**Decision:** Dark navy / teal / emerald premium dashboard.
+**Decision:** Dark navy / teal / emerald command-centre dashboard with restrained lime/amber emphasis.
 
-**Reason:**
-
-The selected preview provided a clear scientific and modern appearance while remaining suitable for large displays.
-
-Amber / orange should be reserved for attention and hotspot states.
-
-**Status:** Accepted.
-
----
+**Status:** Accepted and implemented.
 
 ## D006 — Animation Style
 
-**Decision:** Use subtle functional animation.
-
-**Allowed:**
-
-- count-up metrics;
-- chart transitions;
-- controlled fades;
-- selected-state glow.
-
-**Rejected:**
-
-- constant decorative motion;
-- excessive gaming-style animation;
-- flashing elements.
+**Decision:** Use subtle functional animation only.
 
 **Status:** Accepted.
-
----
 
 ## D007 — Data Audit Before KPI Coding
 
-**Decision:** No final KPI logic will be coded before classification and normalisation rules are established.
+**Decision:** Classification and normalisation rules take precedence over dashboard KPI convenience.
 
-**Reason:**
+**Status:** Accepted and enforced.
 
-Historical lab data contains different test types, serology, repeated reports, serotyping and inconsistent location/sample descriptions.
+## D008 — Separate Serology from Direct Detection
 
-**Status:** Accepted.
+**Decision:** Antibody titre / serology records are not automatically classified as direct disease-positive events.
 
----
+**Status:** Accepted and enforced.
 
-## D008 — Separate Serology from Active Detection
+## D009 — Live Google Apps Script API
 
-**Decision:** Antibody titre / serology records are not automatically classified as active disease-positive cases.
+**Decision:** Replace the initial static-only production assumption with a read-only Google Apps Script surveillance API while retaining GitHub Pages for the frontend.
 
-**Reason:**
+**Reason:** Enables controlled live refresh from the audited Google Sheet while preserving a simple static/PWA frontend.
 
-Serology may indicate immune response or vaccination status rather than direct pathogen detection.
-
-**Status:** Accepted.
-
----
-
-## D009 — Static JSON for Initial Dashboard
-
-**Decision:** Initial PWA should consume generated static JSON.
-
-**Reason:**
-
-This keeps GitHub Pages deployment simple and avoids premature backend complexity.
-
-Live Google Apps Script/API integration may be added later.
-
-**Status:** Accepted.
-
----
+**Status:** Accepted and implemented.
 
 ## D010 — GitHub as Version-Control Source of Truth
 
-**Decision:** Development working folders may be stored in OneDrive, but GitHub remains the source of truth for version history.
-
-**Reason:**
-
-This supports work across multiple computers while preserving proper version control.
+**Decision:** Development folders may exist in OneDrive, but GitHub remains the source of truth for application version history.
 
 **Status:** Accepted.
+
+## D011 — Supported Production Years Are Explicit
+
+**Decision:** Current production coverage is 2023, 2024 and 2025 only.
+
+**Reason:** A year is added only after source-layout compatibility and surveillance interpretation are audited.
+
+**Status:** Accepted.
+
+## D012 — Pending-Review Audit Overrides Are Authoritative
+
+**Decision:** Explicit audit overrides must take precedence over inferred evidence/classification state.
+
+`MVZT0048/24` remains `PENDING_REVIEW`, `dashboardPositive=false`, `evidenceStatus=NO_ATTACHMENT`, and is excluded from positive KPI.
+
+**Status:** Accepted and implemented.
+
+## D013 — AI Assist Phase 1A Is Deterministic, Not a Generative LLM
+
+**Decision:** Ship AI Assist v1.3.0 as audited deterministic intelligence.
+
+**Reason:** It provides useful executive summaries, risk signals and natural surveillance question handling with no external AI API cost, no API-key exposure and no hallucination dependency.
+
+User-facing label: `AI ASSIST · AUDITED MODE`.
+
+**Status:** Accepted and implemented.
+
+## D014 — Preserve an LLM-Ready Architecture for Future Use
+
+**Decision:** Keep the AI Assist UI and context flow ready for a future generative LLM, but do not activate one merely for demonstration.
+
+Any future LLM must:
+
+- use a secure server-side API;
+- receive only minimum audited context;
+- never override classification or `PENDING_REVIEW`;
+- never invent missing evidence;
+- preserve privacy/governance controls;
+- clearly distinguish observation from interpretation;
+- retain deterministic fallback.
+
+**Status:** Accepted; future implementation deferred.
