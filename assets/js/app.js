@@ -1,5 +1,5 @@
 
-const SUPPORTED_YEARS=['2024','2025'];
+const SUPPORTED_YEARS=['2023','2024','2025'];
 const APP = {
   data:null,
   selectedYears:new Set(SUPPORTED_YEARS),
@@ -107,8 +107,9 @@ function filteredQualityEvents(){
 
 function filteredQualityMetrics(){
   const q=filteredQualityEvents();
-  const verified=q.filter(e=>e.dashboardPositive && (e.evidence?.length||0)>0).length;
-  const withEvidence=q.filter(e=>(e.evidence?.length||0)>0).length;
+  const hasAuditedEvidence=e=>e.evidenceStatus!=='NO_ATTACHMENT' && (e.evidence?.length||0)>0;
+  const verified=q.filter(e=>e.dashboardPositive && hasAuditedEvidence(e)).length;
+  const withEvidence=q.filter(hasAuditedEvidence).length;
   const pending=q.filter(e=>e.classification==='PENDING_REVIEW').length;
   return {
     verifiedEvents:verified,

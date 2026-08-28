@@ -4,7 +4,7 @@
  *
  * GET:
  *   ?action=health
- *   ?action=surveillance&years=2024,2025
+ *   ?action=surveillance&years=2023,2024,2025
  *
  * Source:
  *   KEPUTUSAN UJIAN MAKMAL BAGI TERNAKAN POLTRI
@@ -12,7 +12,7 @@
 
 const CONFIG = Object.freeze({
   SPREADSHEET_ID: '1j-ZLQ5TymsFz4Y0hiy7sarpyd5v0JoI4U6fJRc_lfCQ',
-  DEFAULT_YEARS: ['2024', '2025'],
+  DEFAULT_YEARS: ['2023', '2024', '2025'],
   CACHE_SECONDS: 60,
   API_VERSION: '1.0.0'
 });
@@ -24,6 +24,7 @@ const EVENT_OVERRIDES = Object.freeze({
     classification: 'PENDING_REVIEW',
     dashboardPositive: false,
     evidenceStatus: 'NO_ATTACHMENT',
+    evidence: [],
     auditNote:
       'Spreadsheet states ISOLATED at Sangkar and Pallet Dedak, but no source report attachment is available. Excluded from positive KPI pending source reconciliation.'
   }
@@ -35,6 +36,9 @@ const LOCATION_MAP = Object.freeze({
   'AYAM KAMPUNG': 'Reban Ayam Kampung',
   'AYAM PENELUR': 'Reban Ayam Penelur',
   'AYAM PEDAGING': 'Reban Ayam Pedaging',
+  'AY.PENELUR': 'Reban Ayam Penelur',
+  'AY.PEDAGING': 'Reban Ayam Pedaging',
+  'HY-LINE BROWN': 'Hy-Line Brown',
   'PUYUH': 'Reban Puyuh',
   'PULLET': 'Reban Pullet'
 });
@@ -138,10 +142,10 @@ function buildSurveillancePayload_(years) {
   );
 
   const verified = qualityEvents.filter(e =>
-    e.dashboardPositive && e.evidence.length > 0
+    e.dashboardPositive && hasAuditedEvidence_(e)
   ).length;
 
-  const withEvidence = qualityEvents.filter(e => e.evidence.length > 0).length;
+  const withEvidence = qualityEvents.filter(hasAuditedEvidence_).length;
 
   return {
     ok: true,
@@ -189,7 +193,13 @@ function readYearSheet_(sheet, year) {
     ternakan: findHeader_(header, ['TERNAKAN']),
     tarikh: findHeader_(header, ['TARIKH SAMPEL']),
     sampel: findHeader_(header, ['JENIS SAMPEL (SWAB/ SERUM)', 'JENIS SAMPEL (SWAB)', 'JENIS SAMPEL']),
-    findings: findHeader_(header, ['KEPUTUSAN/ FINDINGS (LAB.REF)', 'KEPUTUSAN\\ FINDINGS (LAB.REF)', 'KEPUTUSAN FINDINGS (LAB.REF)']),
+    findings: findHeader_(header, [
+      'KEPUTUSAN/ FINDINGS (LAB.REF)',
+      'KEPUTUSAN\\ FINDINGS (LAB.REF)',
+      'KEPUTUSAN FINDINGS (LAB.REF)',
+      'KEPUTUSAN\\ FINDINGS',
+      'KEPUTUSAN FINDINGS'
+    ]),
     serotype: findHeader_(header, ['SEROTYPING RESULT']),
     ujian: findHeader_(header, ['UJIAN']),
     jumlah: findHeader_(header, ['JUMLAH SAMPLE']),
@@ -201,45 +211,88 @@ function readYearSheet_(sheet, year) {
   const out = [];
   let blockCounter = 0;
   let previousBlockSignature = '';
+  let previousContext = null;
 
   for (let r = 1; r < values.length; r++) {
     const row = values[r];
     if (!row.some(v => String(v).trim() !== '')) continue;
 
+    const rawDate = cell_(row, col.tarikh);
+    const rawLocation = cell_(row, col.ternakan);
     const findings = cell_(row, col.findings);
+    const rawSample = cell_(row, col.sampel);
+    const rawSerotypeCell = cell_(row, col.serotype);
+
+    const labReportUrl = richLinkOrTextUrl_(rich, row, r, col.laporanMakmal);
+    const positiveCaseUrl = richLinkOrTextUrl_(rich, row, r, col.laporanPositif);
+    const serotypingUrl = richLinkOrTextUrl_(rich, row, r, col.serotype);
+
+    const evidenceOnlyContinuation =
+      !rawDate &&
+      !rawLocation &&
+      !findings &&
+      !rawSample &&
+      (labReportUrl || positiveCaseUrl || serotypingUrl) &&
+      previousContext;
+
+    const effectiveDate = evidenceOnlyContinuation
+      ? previousContext.dateRaw
+      : rawDate;
+
+    const effectiveLocation = evidenceOnlyContinuation
+      ? previousContext.ternakanRaw
+      : rawLocation;
+
     const labRef = extractLabRef_(findings);
 
-    // Rows without a lab ref can still belong to the same sampling/report block.
-    // Consecutive rows with the same date + location share a synthetic block id,
-    // allowing report URLs on the first row to attach to positives later in the block.
     const blockSignature = [
-      normaliseDate_(cell_(row, col.tarikh)),
-      normalizeText_(cell_(row, col.ternakan))
+      normaliseDate_(effectiveDate),
+      normalizeText_(effectiveLocation)
     ].join('|');
 
-    if (blockSignature !== previousBlockSignature) {
+    if (!evidenceOnlyContinuation && blockSignature !== previousBlockSignature) {
       blockCounter++;
       previousBlockSignature = blockSignature;
     }
 
-    out.push({
+    const blockId = evidenceOnlyContinuation
+      ? previousContext.blockId
+      : year + '-BLOCK-' + blockCounter;
+
+    const serotypeValue = /^https?:\/\//i.test(rawSerotypeCell)
+      ? ''
+      : rawSerotypeCell;
+
+    const parsed = {
       sourceYear: year,
       sourceRow: r + 1,
-      blockId: year + '-BLOCK-' + blockCounter,
+      blockId,
       bil: cell_(row, col.bil),
-      ternakanRaw: cell_(row, col.ternakan),
-      dateRaw: cell_(row, col.tarikh),
-      samplePointRaw: cell_(row, col.sampel),
+      ternakanRaw: effectiveLocation,
+      dateRaw: effectiveDate,
+      samplePointRaw: rawSample,
       findingsRaw: findings,
-      serotypeRaw: cell_(row, col.serotype),
+      serotypeRaw: serotypeValue,
       testTypeRaw: cell_(row, col.ujian),
       sampleCountRaw: cell_(row, col.jumlah),
       notesRaw: cell_(row, col.catatan),
       labRef,
-      labReportUrl: richLinkOrTextUrl_(rich, row, r, col.laporanMakmal),
-      positiveCaseUrl: richLinkOrTextUrl_(rich, row, r, col.laporanPositif)
-    });
+      labReportUrl,
+      positiveCaseUrl,
+      serotypingUrl
+    };
+
+    out.push(parsed);
+
+    if (!evidenceOnlyContinuation && (effectiveDate || effectiveLocation)) {
+      previousContext = {
+        dateRaw: effectiveDate,
+        ternakanRaw: effectiveLocation,
+        blockId
+      };
+    }
   }
+
   return out;
 }
 
@@ -276,6 +329,7 @@ function groupRowsIntoEvents_(rows) {
 
     addEvidence_(event, row.labReportUrl, 'LAB_REPORT', 'Laporan Makmal');
     addEvidence_(event, row.positiveCaseUrl, 'POSITIVE_CASE', 'Laporan Kes Positif');
+    addEvidence_(event, row.serotypingUrl, 'SEROTYPING', 'Laporan Serotyping');
 
     const classification = classifyRow_(row);
 
@@ -308,16 +362,18 @@ function groupRowsIntoEvents_(rows) {
       Object.assign(event, contextOverride);
     }
 
-    const override = EVENT_OVERRIDES[event.labRef];
-    if (override) {
-      Object.assign(event, override);
-    }
-
     if (event.evidence.length) {
       const hasSerotyping = event.evidence.some(x => x.type === 'SEROTYPING');
       event.evidenceStatus = hasSerotyping
         ? 'VERIFIED_SEROTYPING'
         : 'VERIFIED_REPORT';
+    }
+
+    // Apply audit overrides after inferred evidence state so an explicit audit
+    // decision (for example NO_ATTACHMENT) remains authoritative.
+    const override = EVENT_OVERRIDES[event.labRef];
+    if (override) {
+      Object.assign(event, override);
     }
 
     if (!event.dashboardPositive && event.classification !== 'PENDING_REVIEW') {
@@ -335,12 +391,13 @@ function groupRowsIntoEvents_(rows) {
 }
 
 function classifyRow_(row) {
+  const isHistorical2023 = String(row.sourceYear) === '2023';
   const f = normalizeText_(row.findingsRaw);
   const note = normalizeText_(row.notesRaw);
+  const testType = normalizeText_(row.testTypeRaw);
   const seroRaw = String(row.serotypeRaw || '').trim();
   const seroNorm = normalizeText_(seroRaw);
 
-  // Explicit E. coli detection may be in CATATAN even when Salmonella is NOT ISOLATED.
   if (/ISOLATED\s*E\.?\s*COLI/i.test(note)) {
     return {
       positive: true,
@@ -351,8 +408,43 @@ function classifyRow_(row) {
     };
   }
 
-  // Direct parasitology named finding.
-  if (/PARASIT/i.test(normalizeText_(row.testTypeRaw)) && seroRaw) {
+  if (/NOT\s+ISOLATED/i.test(f)) {
+    return { positive: false, basis: 'NOT_ISOLATED' };
+  }
+
+  const namedFinding = String(row.findingsRaw || '')
+    .match(/\bSalmonella\s+([A-Za-z0-9 ._-]+)/i);
+
+  if (isHistorical2023 && /BACTERIOLOG/i.test(testType) && namedFinding) {
+    const named = normaliseSerotype_(
+      ('Salmonella ' + namedFinding[1]).trim()
+    );
+    return {
+      positive: true,
+      organism: 'Salmonella',
+      serotype: named,
+      displayFinding: named,
+      basis: 'HISTORICAL_NAMED_BACTERIOLOGY_FINDING'
+    };
+  }
+
+  const namedNote = String(row.notesRaw || '')
+    .match(/\bSalmonella\s+([A-Za-z0-9 ._-]+)/i);
+
+  if (isHistorical2023 && /BACTERIOLOG/i.test(testType) && namedNote) {
+    const named = normaliseSerotype_(
+      ('Salmonella ' + namedNote[1]).trim()
+    );
+    return {
+      positive: true,
+      organism: 'Salmonella',
+      serotype: named,
+      displayFinding: named,
+      basis: 'HISTORICAL_CATATAN_BACTERIOLOGY_FINDING'
+    };
+  }
+
+  if (/PARASIT/i.test(testType) && seroRaw) {
     return {
       positive: true,
       organism: seroRaw,
@@ -362,9 +454,17 @@ function classifyRow_(row) {
     };
   }
 
-  // NOT ISOLATED wins before ISOLATED substring check.
-  if (/NOT\s+ISOLATED/i.test(f)) {
-    return { positive: false, basis: 'NOT_ISOLATED' };
+  if (isHistorical2023 && /PARASIT/i.test(testType)) {
+    const rawNote = String(row.notesRaw || '').trim();
+    if (/\b(Protalges|Dermanyssus)\b/i.test(rawNote)) {
+      return {
+        positive: true,
+        organism: rawNote,
+        serotype: '',
+        displayFinding: rawNote,
+        basis: 'HISTORICAL_CATATAN_PARASITOLOGY_FINDING'
+      };
+    }
   }
 
   if (/\bISOLATED\b/i.test(f)) {
@@ -382,8 +482,7 @@ function classifyRow_(row) {
     };
   }
 
-  // Keep positive literal if present, but do not infer from titre/serology.
-  if (/\bPOSITIVE\b/i.test(f) && !/SEROLOGY|HI|TITRE|TITER/i.test(normalizeText_(row.testTypeRaw + ' ' + row.notesRaw))) {
+  if (/\bPOSITIVE\b/i.test(f) && !/SEROLOGY|HI|TITRE|TITER/i.test(testType + ' ' + note)) {
     const cleanSerotype = seroRaw ? normaliseSerotype_(seroRaw) : '';
     return {
       positive: true,
@@ -401,6 +500,10 @@ function addEvidence_(event, url, type, label) {
   if (!url) return;
   if (event.evidence.some(x => x.url === url)) return;
   event.evidence.push({ type, label, url });
+}
+
+function hasAuditedEvidence_(event) {
+  return event.evidenceStatus !== 'NO_ATTACHMENT' && event.evidence.length > 0;
 }
 
 function richLinkOrTextUrl_(richValues, displayRow, rowIndex, colIndex) {
@@ -443,7 +546,11 @@ function normaliseSamplePoint_(raw) {
   x = x.replace(/^CLAOCA$/i, 'Cloaca');
   x = x.replace(/^KLOAKA$/i, 'Cloaca');
   x = x.replace(/^CLOACA$/i, 'Cloaca');
+  x = x.replace(/^CLOAKA\s*SWAB[-\s]*\d+$/i, 'Cloaca');
+  x = x.replace(/^CLOACA\s*SWAB[-\s]*\d+$/i, 'Cloaca');
+  x = x.replace(/^CLAOCA\s*SWAB[-\s]*\d+$/i, 'Cloaca');
   x = x.replace(/^LANTAI\s*SWAP$/i, 'Lantai');
+  x = x.replace(/^LANTAI\s*SWAB$/i, 'Lantai');
   return titleCase_(x);
 }
 
@@ -451,6 +558,9 @@ function normaliseSerotype_(raw) {
   let x = String(raw || '').trim();
   x = x.replace(/Paratyhpi/ig, 'Paratyphi');
   x = x.replace(/\s*\([^)]*\)\s*$/g, '');
+  if (/^Salmonella\b/i.test(x)) {
+    x = titleCase_(x);
+  }
   return x;
 }
 

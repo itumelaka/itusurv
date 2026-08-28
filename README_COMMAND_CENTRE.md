@@ -4,7 +4,7 @@ Live command-centre frontend wired to the production Google Apps Script surveill
 
 ## Live API
 
-`https://script.google.com/macros/s/AKfycby8Bbss1WBswbDF1kLGqnPTwC0q3BcCqFCS3hz4dUn-S-4Zj7z3Pb4_O36CM5sX3gj3/exec`
+`https://script.google.com/macros/s/AKfycbzdLhInhBv_dIoO36i_xfOC-VcBn00AVHFTuFp6VTrTmXpKPXDy6eEZ_u3yVhcsth_d/exec`
 
 ## Features
 
@@ -69,3 +69,24 @@ Then open the localhost URL shown by `serve`.
 - Data Quality, evidence coverage and pending-review counters now follow the selected year.
 - Pending-review notes from another year no longer appear under the wrong year.
 - Live supported years remain 2024 and 2025 until the 2023 dataset is fully audited.
+
+## v1.2.0 — 2023 Historical Surveillance Support
+
+- Added 2023 alongside 2024 and 2025.
+- Year buttons remain instant local filters.
+- `Refresh Data` reloads all three supported years.
+- Added compatibility with the historical 2023 header/data layout.
+- Historical named bacteriology and parasitology findings are classified conservatively by test context.
+- Historical serotyping URLs are evidence links, not serotype text.
+- Serum / virology / titre rows remain excluded from direct-positive KPI.
+
+## v1.2.1 — Classification and Evidence Hotfix
+
+- Restricted historical named-finding rules to 2023 while preserving 2024–2025 positive classification behavior.
+- Kept `MVZT0048/24` pending review with `NO_ATTACHMENT`, excluded from positive KPIs and verified evidence coverage.
+- Corrected evidence coverage to respect audited evidence status and updated the production API endpoint.
+
+## v1.2.2 — Data Normalisation Hotfix
+
+- Canonicalised historical Salmonella serotype casing so equivalent findings share one display value.
+- Cleared stale grouped evidence from the `MVZT0048/24` audit exception.

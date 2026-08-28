@@ -1,4 +1,4 @@
-const CACHE='itusurv-command-v1.1.1';
+const CACHE='itusurv-command-v1.2.2';
 const ASSETS=['./','./index.html','./assets/css/style.css','./assets/js/live-data.js','./assets/js/app.js','./manifest.webmanifest','./data/fallback.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
