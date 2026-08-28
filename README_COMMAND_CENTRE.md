@@ -60,3 +60,12 @@ Then open the localhost URL shown by `serve`.
 - Recent Positive Events automatically switch from desktop table to mobile event cards.
 - Evidence and Event Detail modals adapt to phone width.
 - No backend/API changes required.
+
+## v1.1.1 Filter State Fix
+
+- Dashboard always loads the complete supported-year dataset on startup.
+- Year buttons now filter already-loaded data instantly without another API call.
+- `Refresh Data` re-reads all supported years from the live Google Sheet.
+- Data Quality, evidence coverage and pending-review counters now follow the selected year.
+- Pending-review notes from another year no longer appear under the wrong year.
+- Live supported years remain 2024 and 2025 until the 2023 dataset is fully audited.
