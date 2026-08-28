@@ -50,3 +50,13 @@ Then open the localhost URL shown by `serve`.
 
 - Additional +3 to +4 size increase for hotspot cards, ranking panels, insights, audit matrix and recent events table.
 - Optimised further for projector / TV viewing distance.
+
+## v1.1.0 Mobile Responsive Release
+
+- Desktop command-centre layout retained.
+- Responsive mobile header, filters and KPI cards.
+- Touch-friendly controls with larger tap targets.
+- Hotspots, rankings, intelligence and audit panels stack vertically on phones.
+- Recent Positive Events automatically switch from desktop table to mobile event cards.
+- Evidence and Event Detail modals adapt to phone width.
+- No backend/API changes required.

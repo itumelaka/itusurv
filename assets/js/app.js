@@ -164,6 +164,35 @@ function renderTable(events){
   }).join('');
   eventsTable.querySelectorAll('[data-evidence]').forEach(b=>b.onclick=()=>openEvidence(b.dataset.evidence));
   eventsTable.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openEvent(b.dataset.detail));
+
+  const mobile=document.getElementById('mobileEvents');
+  if(mobile){
+    mobile.innerHTML=selected.map(e=>{
+      const findings=uniq(e.samples.map(finding)).join(', ');
+      const points=uniq(e.samples.map(s=>s.samplePoint)).join(', ');
+      const evCount=e.evidence?.length||0;
+      return `<article class="mobile-event-card">
+        <div class="mobile-event-head">
+          <div>
+            <span class="mobile-date">${escapeHtml(e.date)}</span>
+            <strong>${escapeHtml(e.locationNormalised)}</strong>
+          </div>
+          <span class="status-pill">Positive</span>
+        </div>
+        <div class="mobile-event-id">${escapeHtml(e.eventId)}</div>
+        <div class="mobile-event-grid">
+          <div><span>Patogen / Organisma</span><b>${escapeHtml(findings)}</b></div>
+          <div><span>Sample Point</span><b>${escapeHtml(points)}</b></div>
+        </div>
+        <div class="mobile-event-actions">
+          ${evCount?`<button class="evidence-btn" data-mobile-evidence="${escapeHtml(e.eventId)}">Lihat Bukti (${evCount})</button>`:`<button class="evidence-btn disabled">Tiada Lampiran</button>`}
+          <button class="detail-btn" data-mobile-detail="${escapeHtml(e.eventId)}">Event Detail</button>
+        </div>
+      </article>`;
+    }).join('');
+    mobile.querySelectorAll('[data-mobile-evidence]').forEach(b=>b.onclick=()=>openEvidence(b.dataset.mobileEvidence));
+    mobile.querySelectorAll('[data-mobile-detail]').forEach(b=>b.onclick=()=>openEvent(b.dataset.mobileDetail));
+  }
 }
 function openEvidence(id){
   const e=APP.data.events.find(x=>x.eventId===id);if(!e)return;

@@ -2,7 +2,7 @@
 <html lang="ms">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#06121b">
   <meta name="description" content="ITU Poultry Surveillance Intelligence Dashboard">
   <title>ITU Positive Cases Surveillance Dashboard</title>
@@ -134,12 +134,13 @@
       <div><span class="eyebrow">EVENTS</span><h2>RECENT POSITIVE EVENTS</h2></div>
       <div class="panel-actions"><span id="recordsLoaded" class="chip"></span><button id="showAllEvents" class="mini-btn">Lihat Semua</button></div>
     </div>
-    <div class="table-wrap">
+    <div class="table-wrap desktop-events-table">
       <table>
         <thead><tr><th>Tarikh</th><th>Event ID</th><th>Lokasi / Reban</th><th>Patogen</th><th>Sample Point</th><th>Status</th><th>Evidence</th><th>Detail</th></tr></thead>
         <tbody id="eventsTable"></tbody>
       </table>
     </div>
+    <div id="mobileEvents" class="mobile-events" aria-label="Senarai event positif untuk paparan mudah alih"></div>
   </section>
 
   <footer>

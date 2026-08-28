@@ -854,3 +854,626 @@ footer{
   td{font-size:17px !important}
   th{font-size:14px !important}
 }
+
+
+/* =========================================================
+   ITUSurv v1.1.0 — MOBILE RESPONSIVE RELEASE
+   Desktop command-centre retained; mobile becomes a
+   touch-friendly stacked surveillance view.
+   ========================================================= */
+
+.mobile-events{display:none}
+
+/* Prevent long labels from forcing page-level overflow */
+.panel,
+.kpi-card,
+.quality-card,
+.hotspot-card,
+.insight-item,
+.control-bar>*,
+.hero>*{
+  min-width:0;
+}
+
+@media (max-width: 900px){
+  body{
+    background-size:32px 32px,32px 32px,auto,auto,auto;
+  }
+
+  .app-shell{
+    width:100%;
+    max-width:none;
+    padding:14px 12px 24px;
+  }
+
+  /* HERO */
+  .hero{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:14px;
+    min-height:auto;
+  }
+
+  .brand{
+    justify-content:center;
+  }
+
+  .brand-mark{
+    width:54px;
+    height:54px;
+  }
+
+  .brand-copy{
+    font-size:14px;
+  }
+
+  .hero-title{
+    order:-1;
+  }
+
+  .hero-title h1{
+    font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;
+    font-size:clamp(34px,10vw,52px) !important;
+    line-height:.96;
+    letter-spacing:.015em;
+    overflow-wrap:anywhere;
+  }
+
+  .hero-title p{
+    font-size:clamp(20px,5.6vw,30px) !important;
+    line-height:1.15;
+    margin-top:10px;
+  }
+
+  .hero-status{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    min-width:0;
+  }
+
+  .status-box{
+    min-height:64px;
+    padding:10px 11px;
+  }
+
+  .status-box strong{
+    font-size:11px !important;
+  }
+
+  .status-box small{
+    font-size:10px !important;
+  }
+
+  /* FILTERS */
+  .control-bar{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    padding:14px 0;
+    align-items:stretch;
+  }
+
+  .year-pills{
+    grid-column:1 / -1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    width:100%;
+    gap:8px;
+  }
+
+  .year-pill{
+    width:100%;
+    min-width:0;
+    padding:0 10px;
+  }
+
+  .select-control{
+    width:100%;
+  }
+
+  .select-control select,
+  .year-pill,
+  .control-btn{
+    min-height:48px;
+    height:48px;
+    font-size:16px !important;
+  }
+
+  .select-control span{
+    font-size:11px !important;
+  }
+
+  #resetFilters,
+  #refreshData{
+    width:100%;
+  }
+
+  /* KPI */
+  .kpi-strip{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+
+  .kpi-card{
+    min-height:142px;
+    padding:14px;
+    display:grid;
+    grid-template-columns:48px 1fr;
+    gap:12px;
+  }
+
+  .kpi-icon{
+    width:46px;
+    height:46px;
+    font-size:22px;
+  }
+
+  .kpi-card span,
+  .quality-main span{
+    font-size:12px !important;
+    line-height:1.25;
+  }
+
+  .kpi-card strong{
+    font-size:48px !important;
+  }
+
+  .kpi-card small,
+  .quality-card small{
+    font-size:11px !important;
+    line-height:1.35;
+  }
+
+  .quality-card{
+    grid-column:1 / -1;
+    min-height:126px;
+    grid-template-columns:52px minmax(0,1.1fr) .65fr .65fr;
+    padding:14px;
+  }
+
+  .quality-main strong{
+    font-size:38px !important;
+  }
+
+  .quality-mini b{
+    font-size:25px;
+  }
+
+  /* MAIN GRID */
+  .command-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+
+  .trend-panel,
+  .hotspot-panel,
+  .compact-panel,
+  .insight-panel,
+  .audit-panel{
+    grid-column:1;
+    min-height:0;
+    padding:16px;
+  }
+
+  .panel-title{
+    align-items:flex-start;
+  }
+
+  .panel-title h2,
+  .events-panel .panel-title h2{
+    font-size:24px !important;
+    line-height:1.15;
+  }
+
+  .eyebrow{
+    font-size:11px !important;
+  }
+
+  /* TREND CHART */
+  .chart-legend{
+    display:grid;
+    gap:6px;
+    font-size:11px !important;
+    line-height:1.3;
+  }
+
+  .trend-chart{
+    height:300px;
+    overflow:hidden;
+  }
+
+  .chart-bars,
+  .cum-line{
+    inset-left:14px;
+  }
+
+  .month-label{
+    font-size:10px !important;
+  }
+
+  .month-value{
+    font-size:13px !important;
+  }
+
+  .cum-label{
+    font-size:12px !important;
+  }
+
+  .audit-note{
+    font-size:12px !important;
+  }
+
+  /* HOTSPOT */
+  .hotspot-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+
+  .hotspot-card{
+    min-height:112px;
+    grid-template-columns:68px minmax(0,1fr) auto;
+    padding:12px;
+  }
+
+  .radar{
+    width:62px;
+    height:62px;
+  }
+
+  .hotspot-copy strong{
+    font-size:17px !important;
+  }
+
+  .hotspot-copy small{
+    font-size:14px !important;
+  }
+
+  /* RANKINGS */
+  .rank-list{
+    gap:13px;
+  }
+
+  .rank-row{
+    grid-template-columns:30px minmax(112px,1.4fr) minmax(80px,1.6fr) 38px 52px !important;
+    gap:8px;
+    font-size:15px !important;
+  }
+
+  .rank-name,
+  .rank-count{
+    font-size:15px !important;
+  }
+
+  .rank-pct{
+    font-size:13px !important;
+  }
+
+  /* INSIGHTS */
+  .insight-item p{
+    font-size:16px !important;
+  }
+
+  /* AUDIT */
+  .matrix-row{
+    grid-template-columns:1.35fr .55fr .65fr .65fr;
+    font-size:13px !important;
+  }
+
+  .matrix-head{
+    font-size:10px !important;
+  }
+
+  .audit-detail{
+    font-size:13px !important;
+  }
+
+  /* EVENTS: table -> cards */
+  .events-panel{
+    padding:16px;
+  }
+
+  .events-panel .panel-title{
+    gap:10px;
+    flex-direction:column;
+  }
+
+  .panel-actions{
+    width:100%;
+    justify-content:space-between;
+  }
+
+  .desktop-events-table{
+    display:none;
+  }
+
+  .mobile-events{
+    display:grid;
+    gap:12px;
+    margin-top:6px;
+  }
+
+  .mobile-event-card{
+    border:1px solid rgba(25,217,255,.28);
+    background:linear-gradient(160deg,rgba(5,24,35,.96),rgba(2,13,20,.98));
+    border-radius:10px;
+    padding:14px;
+  }
+
+  .mobile-event-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+  }
+
+  .mobile-event-head strong{
+    display:block;
+    margin-top:4px;
+    font-size:17px;
+    line-height:1.25;
+  }
+
+  .mobile-date{
+    color:var(--cyan);
+    font-size:12px;
+    font-weight:900;
+  }
+
+  .mobile-event-id{
+    margin:8px 0 12px;
+    color:#98b9c3;
+    font-size:12px;
+    overflow-wrap:anywhere;
+  }
+
+  .mobile-event-grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+
+  .mobile-event-grid>div{
+    border-top:1px solid rgba(25,217,255,.12);
+    padding-top:9px;
+  }
+
+  .mobile-event-grid span{
+    display:block;
+    color:#86aab6;
+    font-size:10px;
+    font-weight:900;
+    text-transform:uppercase;
+    margin-bottom:4px;
+  }
+
+  .mobile-event-grid b{
+    display:block;
+    font-size:15px;
+    line-height:1.4;
+  }
+
+  .mobile-event-actions{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:9px;
+    margin-top:14px;
+  }
+
+  .mobile-event-actions button{
+    min-height:46px;
+    width:100%;
+    font-size:13px !important;
+  }
+
+  /* MODALS */
+  .modal{
+    padding:8px;
+    align-items:flex-end;
+  }
+
+  .modal-card{
+    width:100%;
+    max-height:92%;
+    border-radius:14px 14px 8px 8px;
+    padding:22px 16px 18px;
+  }
+
+  .modal-card h2{
+    font-size:24px !important;
+    padding-right:30px;
+  }
+
+  .modal-close{
+    width:44px;
+    height:44px;
+    top:4px;
+    right:5px;
+  }
+
+  .detail-block p,
+  .evidence-link,
+  .muted{
+    font-size:14px !important;
+  }
+
+  .evidence-link{
+    min-height:54px;
+    align-items:center;
+  }
+
+  footer{
+    flex-direction:column;
+    gap:5px;
+    font-size:10px !important;
+  }
+}
+
+@media (max-width: 520px){
+  .app-shell{
+    padding-inline:10px;
+  }
+
+  .hero-status{
+    grid-template-columns:1fr;
+  }
+
+  .control-bar{
+    grid-template-columns:1fr;
+  }
+
+  .year-pills{
+    grid-column:1;
+  }
+
+  .kpi-strip{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .kpi-card{
+    min-height:132px;
+    grid-template-columns:42px 1fr;
+    gap:9px;
+    padding:12px;
+  }
+
+  .kpi-icon{
+    width:40px;
+    height:40px;
+    font-size:19px;
+  }
+
+  .kpi-card strong{
+    font-size:42px !important;
+  }
+
+  .kpi-card span{
+    font-size:10.5px !important;
+  }
+
+  .kpi-card small{
+    font-size:9.5px !important;
+  }
+
+  .quality-card{
+    grid-template-columns:48px minmax(0,1fr) .55fr .55fr;
+  }
+
+  .quality-mini{
+    padding-left:5px;
+  }
+
+  .quality-mini b{
+    font-size:22px;
+  }
+
+  .panel{
+    padding:14px;
+  }
+
+  .panel-title h2,
+  .events-panel .panel-title h2{
+    font-size:21px !important;
+  }
+
+  .trend-chart{
+    height:270px;
+  }
+
+  .hotspot-card{
+    grid-template-columns:58px minmax(0,1fr) auto;
+    gap:9px;
+  }
+
+  .radar{
+    width:54px;
+    height:54px;
+  }
+
+  .hotspot-copy strong{
+    font-size:15px !important;
+  }
+
+  .hotspot-copy small{
+    font-size:12.5px !important;
+  }
+
+  .rank-row{
+    grid-template-columns:27px minmax(105px,1.5fr) minmax(58px,1.3fr) 28px 45px !important;
+    gap:6px;
+  }
+
+  .rank-name,
+  .rank-count{
+    font-size:13px !important;
+  }
+
+  .rank-pct{
+    font-size:11px !important;
+  }
+
+  .insight-item{
+    grid-template-columns:40px 1fr;
+  }
+
+  .insight-icon{
+    width:36px;
+    height:36px;
+  }
+
+  .insight-item p{
+    font-size:14.5px !important;
+  }
+
+  .matrix-row{
+    grid-template-columns:1.3fr .52fr .62fr .62fr;
+    font-size:11.5px !important;
+  }
+
+  .matrix-head{
+    font-size:8.5px !important;
+  }
+
+  .mobile-event-actions{
+    grid-template-columns:1fr;
+  }
+}
+
+@media (max-width: 380px){
+  .kpi-strip{
+    grid-template-columns:1fr;
+  }
+
+  .quality-card{
+    grid-column:1;
+  }
+
+  .rank-row{
+    grid-template-columns:26px minmax(100px,1fr) 1fr 28px !important;
+  }
+
+  .rank-pct{
+    display:none;
+  }
+}
+
+/* Touch interaction: don't rely on hover */
+@media (hover:none), (pointer:coarse){
+  .kpi-card:hover,
+  .quality-card:hover,
+  .panel:hover,
+  .hotspot-card:hover,
+  .control-btn:hover,
+  .year-pill:hover{
+    transform:none;
+  }
+
+  button,
+  select,
+  a.evidence-link{
+    touch-action:manipulation;
+  }
+}
