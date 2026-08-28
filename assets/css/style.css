@@ -1477,3 +1477,208 @@ footer{
     touch-action:manipulation;
   }
 }
+
+/* =========================================================
+   ITUSurv AI Phase 1A — Deterministic Intelligence
+   ========================================================= */
+.ai-assist-panel{
+  grid-column:1/-1;
+  min-height:310px;
+  border-color:rgba(141,255,35,.42);
+  background:
+    radial-gradient(circle at 8% 15%,rgba(141,255,35,.07),transparent 28%),
+    linear-gradient(145deg,rgba(5,27,35,.98),rgba(2,13,20,.98));
+}
+.ai-assist-title{align-items:center}
+.ai-assist-title h2{margin-bottom:12px}
+.ai-status-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border:1px solid rgba(141,255,35,.45);
+  border-radius:99px;
+  padding:7px 11px;
+  color:var(--lime);
+  background:rgba(141,255,35,.06);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.ai-status-badge i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--lime);
+  box-shadow:0 0 10px rgba(141,255,35,.8);
+}
+.ai-assist-body{
+  display:grid;
+  grid-template-columns:minmax(430px,.9fr) minmax(520px,1.4fr);
+  gap:16px;
+}
+.ai-controls,.ai-response-shell{
+  border:1px solid rgba(25,217,255,.22);
+  border-radius:9px;
+  background:rgba(2,15,22,.72);
+  padding:15px;
+}
+.ai-question-form label{
+  display:block;
+  color:var(--cyan);
+  font-size:14px;
+  font-weight:900;
+  letter-spacing:.035em;
+  margin-bottom:8px;
+}
+.ai-question-row{display:grid;grid-template-columns:1fr auto;gap:9px}
+.ai-question-row input{
+  width:100%;
+  min-width:0;
+  height:48px;
+  border:1px solid rgba(25,217,255,.36);
+  border-radius:7px;
+  outline:none;
+  background:#03131c;
+  color:var(--text);
+  padding:0 14px;
+  font:inherit;
+  font-size:14px;
+}
+.ai-question-row input::placeholder{color:#698d98}
+.ai-question-row input:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 16px rgba(25,217,255,.16),inset 0 0 12px rgba(25,217,255,.04);
+}
+.ai-ask-btn,.ai-quick-actions button{
+  border:1px solid rgba(141,255,35,.42);
+  border-radius:7px;
+  background:linear-gradient(180deg,rgba(19,54,42,.9),rgba(4,27,29,.95));
+  color:#eaffdf;
+  font-weight:900;
+  cursor:pointer;
+  transition:.18s;
+}
+.ai-ask-btn{min-width:86px;padding:0 18px;font-size:13px;color:var(--lime)}
+.ai-question-form small{
+  display:block;
+  margin-top:7px;
+  color:#81a4af;
+  font-size:10.5px;
+  line-height:1.4;
+}
+.ai-quick-actions{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-top:15px;
+}
+.ai-quick-actions button{
+  min-height:48px;
+  padding:8px 10px;
+  font-size:10.5px;
+  line-height:1.3;
+}
+.ai-ask-btn:hover,.ai-quick-actions button:hover{
+  border-color:var(--lime);
+  color:#fff;
+  box-shadow:0 0 16px rgba(141,255,35,.18),inset 0 0 14px rgba(141,255,35,.06);
+  transform:translateY(-1px);
+}
+.ai-response-shell{display:flex;flex-direction:column;min-height:190px}
+.ai-response-head{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(25,217,255,.16);
+  color:var(--cyan);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.1em;
+}
+.ai-response-head span:last-child{
+  color:#8fb2bc;
+  letter-spacing:.02em;
+  text-align:right;
+}
+.ai-response{
+  flex:1;
+  padding:14px 2px 2px;
+  color:#dff3f5;
+  font-size:14px;
+  line-height:1.65;
+  white-space:pre-line;
+}
+.ai-response>p{margin:0}
+.ai-briefing{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  white-space:normal;
+}
+.ai-briefing-section{
+  border:1px solid rgba(25,217,255,.16);
+  border-left:3px solid var(--lime);
+  border-radius:7px;
+  background:rgba(4,25,32,.58);
+  padding:11px 12px;
+}
+.ai-briefing-section:last-child{grid-column:1/-1}
+.ai-briefing-section h3{
+  margin:0 0 7px;
+  color:var(--lime);
+  font-size:10px;
+  letter-spacing:.13em;
+}
+.ai-briefing-section ul{
+  margin:0;
+  padding-left:18px;
+  display:grid;
+  gap:4px;
+}
+.ai-briefing-section li{
+  color:#dff3f5;
+  font-size:13px;
+  line-height:1.48;
+}
+.ai-assist-footer{
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid rgba(141,255,35,.12);
+  color:#7497a2;
+  font-size:10.5px;
+}
+
+@media (min-width:1600px){
+  .ai-response{font-size:16px}
+  .ai-briefing-section li{font-size:15px}
+  .ai-question-row input{font-size:15px}
+  .ai-quick-actions button{font-size:12px}
+}
+
+@media (max-width:1100px){
+  .ai-assist-body{grid-template-columns:1fr 1.2fr}
+  .ai-quick-actions{grid-template-columns:1fr}
+}
+
+@media (max-width:900px){
+  .ai-assist-panel{grid-column:1;min-height:0}
+  .ai-assist-body{grid-template-columns:1fr}
+  .ai-quick-actions{grid-template-columns:1fr}
+  .ai-quick-actions button{min-height:50px;font-size:13px}
+  .ai-response{font-size:15px;line-height:1.6}
+  .ai-briefing{grid-template-columns:1fr}
+  .ai-briefing-section:last-child{grid-column:1}
+  .ai-briefing-section li{font-size:14px}
+}
+
+@media (max-width:520px){
+  .ai-assist-title{align-items:flex-start;flex-direction:column}
+  .ai-status-badge{font-size:9px;white-space:normal}
+  .ai-controls,.ai-response-shell{padding:12px}
+  .ai-question-row{grid-template-columns:1fr}
+  .ai-ask-btn{min-height:48px;width:100%}
+  .ai-response-head{flex-direction:column}
+  .ai-response-head span:last-child{text-align:left}
+}

@@ -90,3 +90,13 @@ Then open the localhost URL shown by `serve`.
 
 - Canonicalised historical Salmonella serotype casing so equivalent findings share one display value.
 - Cleared stale grouped evidence from the `MVZT0048/24` audit exception.
+
+## AI Phase 1A — Deterministic Intelligence
+
+- Added an `AI ASSIST` panel driven entirely by the current filtered, audited ITUSurv dataset.
+- Provides an executive summary, current-view explanation, deterministic risk signals and supported Malay/English quick questions.
+- Uses no external AI API, API key, paid service or cloud function, so Phase 1A has zero AI API cost.
+- Outputs are descriptive surveillance interpretations only; they do not diagnose disease or infer causality.
+- Question support is intentionally limited to summaries, year comparisons, locations, findings, evidence and audit status.
+- A future phase may add generative natural-language capabilities under separate governance and validation controls.
+- The user-facing mode is labelled `AI ASSIST · AUDITED MODE`; its deterministic outputs are descriptive surveillance intelligence, not disease diagnosis or outbreak confirmation.

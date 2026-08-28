@@ -6,7 +6,8 @@ const APP = {
   pathogen:'ALL',
   location:'ALL',
   showAll:false,
-  lastGood:null
+  lastGood:null,
+  aiContextKey:''
 };
 const MONTHS=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
 const monthIndexFromDate=d=>{const n=Number(String(d).slice(5,7));return Number.isFinite(n)&&n>=1&&n<=12?n-1:0};
@@ -94,7 +95,7 @@ function renderAll(){
   qualityPending.textContent=quality.pendingReview;
   auditCount.textContent=quality.pendingReview;
   recordsLoaded.textContent=`${events.length} event ditapis`;
-  renderTrend(events);renderHotspots(events);renderRanks(rows);renderInsights(events,rows,quality);renderAudit(quality);renderTable(events);
+  renderTrend(events);renderHotspots(events);renderRanks(rows);renderInsights(events,rows,quality);renderAudit(quality);renderTable(events);syncAIContext();
 }
 
 function filteredQualityEvents(){
@@ -117,6 +118,286 @@ function filteredQualityMetrics(){
     evidenceCoveragePct:q.length?Math.round((withEvidence/q.length)*100):0
   };
 }
+
+function getFilteredPositiveEvents(){
+  return filteredEvents();
+}
+
+function getSelectedPendingEvents(){
+  if(!APP.data)return [];
+  return APP.data.events.filter(e=>
+    e.classification==='PENDING_REVIEW' && APP.selectedYears.has(String(e.year))
+  );
+}
+
+function getLocationRanking(events=getFilteredPositiveEvents()){
+  const counts=countBy(events,e=>e.locationNormalised||'Tidak dinyatakan');
+  return Object.entries(counts)
+    .map(([name,eventCount])=>({name,eventCount}))
+    .sort((a,b)=>b.eventCount-a.eventCount||a.name.localeCompare(b.name));
+}
+
+function getFindingRanking(events=getFilteredPositiveEvents()){
+  const counts=countBy(rowsOf(events),x=>finding(x.sample));
+  return Object.entries(counts)
+    .map(([name,samplePointCount])=>({name,samplePointCount}))
+    .sort((a,b)=>b.samplePointCount-a.samplePointCount||a.name.localeCompare(b.name));
+}
+
+function getYearComparison(events=getFilteredPositiveEvents()){
+  const years=[...APP.selectedYears].sort((a,b)=>Number(a)-Number(b));
+  const counts=years.map(year=>({year,count:events.filter(e=>String(e.year)===year).length}));
+  const changes=counts.slice(1).map((current,index)=>{
+    const previous=counts[index];
+    const direction=current.count>previous.count?'increase':current.count<previous.count?'decrease':'unchanged';
+    return {from:previous.year,to:current.year,fromCount:previous.count,toCount:current.count,direction,difference:current.count-previous.count};
+  });
+  return {counts,changes};
+}
+
+function getRecurringLocations(events=getFilteredPositiveEvents()){
+  const groups=new Map();
+  events.forEach(event=>{
+    const name=event.locationNormalised||'Tidak dinyatakan';
+    if(!groups.has(name))groups.set(name,{name,eventIds:new Set(),years:new Set()});
+    const group=groups.get(name);group.eventIds.add(event.eventId);group.years.add(String(event.year));
+  });
+  return [...groups.values()]
+    .map(group=>({name:group.name,eventCount:group.eventIds.size,years:[...group.years].sort()}))
+    .filter(group=>group.eventCount>1)
+    .sort((a,b)=>b.eventCount-a.eventCount||a.name.localeCompare(b.name));
+}
+
+function getRecurringFindings(events=getFilteredPositiveEvents()){
+  const groups=new Map();
+  events.forEach(event=>{
+    new Set(event.samples.map(finding)).forEach(name=>{
+      if(!groups.has(name))groups.set(name,{name,eventIds:new Set(),years:new Set()});
+      const group=groups.get(name);group.eventIds.add(event.eventId);group.years.add(String(event.year));
+    });
+  });
+  return [...groups.values()]
+    .map(group=>({name:group.name,eventCount:group.eventIds.size,years:[...group.years].sort()}))
+    .filter(group=>group.eventCount>1)
+    .sort((a,b)=>b.eventCount-a.eventCount||a.name.localeCompare(b.name));
+}
+
+function formatYearList(years,compact=false){
+  const ordered=[...years].sort((a,b)=>Number(a)-Number(b));
+  if(compact)return ordered.join(' • ');
+  if(ordered.length<2)return ordered[0]||'';
+  if(ordered.length===2)return `${ordered[0]} and ${ordered[1]}`;
+  return `${ordered.slice(0,-1).join(', ')} and ${ordered[ordered.length-1]}`;
+}
+
+function selectedYearLabel(){
+  return formatYearList(APP.selectedYears);
+}
+
+function activeFilterLabel(){
+  const parts=[formatYearList(APP.selectedYears,true)];
+  if(APP.pathogen!=='ALL')parts.push(APP.pathogen);
+  if(APP.location!=='ALL')parts.push(APP.location);
+  return parts.join(' · ');
+}
+
+function describeYearComparison(comparison){
+  if(comparison.counts.length<2)return '';
+  const totals=comparison.counts.map(x=>`${x.year}: ${x.count}`).join(', ');
+  const changes=comparison.changes.map(change=>{
+    if(change.direction==='unchanged')return `${change.from} to ${change.to} was unchanged at ${change.toCount}`;
+    const article=change.direction==='increase'?'an':'a';
+    return `${change.from} to ${change.to} showed ${article} ${change.direction} from ${change.fromCount} to ${change.toCount}`;
+  }).join('; ');
+  return `Positive events by year were ${totals}; ${changes}. This is a descriptive comparison and does not imply statistical significance.`;
+}
+
+function buildExecutiveSummary(){
+  const events=getFilteredPositiveEvents(),rows=rowsOf(events),locations=getLocationRanking(events),findings=getFindingRanking(events);
+  const quality=filteredQualityMetrics(),period=selectedYearLabel();
+  const comparison=getYearComparison(events);
+  const yearCounts=comparison.counts.map(x=>`${x.year}: ${x.count} positive event${x.count===1?'':'s'}`);
+  const trendLines=comparison.changes.map(change=>{
+    if(change.direction==='unchanged')return `${change.from} to ${change.to}: unchanged at ${change.toCount}.`;
+    return `${change.from} to ${change.to}: ${change.direction} from ${change.fromCount} to ${change.toCount}.`;
+  });
+  if(comparison.changes.length)trendLines.push('This comparison is descriptive and does not imply statistical significance.');
+  else trendLines.push('A year-to-year direction requires more than one selected year.');
+  return {
+    type:'briefing',
+    sections:[
+      {
+        label:'SITUATION',
+        lines:[
+          `Selected year scope: ${period}.`,
+          `${events.length} positive laboratory event${events.length===1?'':'s'} across ${locations.length} location${locations.length===1?'':'s'}.`,
+          `${rows.length} positive sample point${rows.length===1?'':'s'} and ${findings.length} distinct finding${findings.length===1?'':'s'}.`
+        ]
+      },
+      {
+        label:'KEY SIGNAL',
+        lines:[locations[0]?`${locations[0].name} recorded the highest positive-event frequency (${locations[0].eventCount}).`:'No dashboard-positive location matches the active filters.']
+      },
+      {
+        label:'DOMINANT FINDING',
+        lines:[findings[0]?`${findings[0].name} was most frequent, with ${findings[0].samplePointCount} positive sample point${findings[0].samplePointCount===1?'':'s'}.`:'No dashboard-positive finding matches the active filters.']
+      },
+      {
+        label:'DATA QUALITY',
+        lines:[
+          `Audit-scope evidence coverage: ${quality.evidenceCoveragePct}%.`,
+          `${quality.pendingReview} event${quality.pendingReview===1?' remains':'s remain'} under pending review.`
+        ]
+      },
+      {label:'YEAR TREND',lines:[...yearCounts,...trendLines]}
+    ]
+  };
+}
+
+function buildCurrentViewExplanation(){
+  const events=getFilteredPositiveEvents(),rows=rowsOf(events),locations=getLocationRanking(events),findings=getFindingRanking(events);
+  const quality=filteredQualityMetrics(),pending=getSelectedPendingEvents();
+  const parts=[
+    `This ${activeFilterLabel()} view contains ${rows.length} Positive Sample Point${rows.length===1?'':'s'} and ${events.length} Positive Event${events.length===1?'':'s'}.`,
+    'A Positive Sample Point is one positive analytical sample row; a Positive Event groups related positive samples from the same surveillance event, so one event can contain several positive sample points.'
+  ];
+  if(locations[0])parts.push(`The largest location concentration is ${locations[0].name}, with ${locations[0].eventCount} positive event${locations[0].eventCount===1?'':'s'}.`);
+  if(findings[0])parts.push(`The largest finding concentration is ${findings[0].name}, appearing in ${findings[0].samplePointCount} positive sample point${findings[0].samplePointCount===1?'':'s'}.`);
+  if(quality.evidenceCoveragePct<100)parts.push(`Evidence coverage is ${quality.evidenceCoveragePct}%, so the view has a documented data-quality limitation.`);
+  else parts.push('Evidence coverage is complete for the dashboard-relevant events in the selected year scope.');
+  if(pending.length)parts.push(`${pending.length} pending-review event${pending.length===1?'':'s'} may affect interpretation but ${pending.length===1?'is':'are'} excluded from positive totals and rankings.`);
+  else parts.push('No pending-review event affects this selected year scope.');
+  return parts.join(' ');
+}
+
+function buildRiskSignals(){
+  const events=getFilteredPositiveEvents(),quality=filteredQualityMetrics();
+  const recurringLocations=getRecurringLocations(events),recurringFindings=getRecurringFindings(events);
+  const multiSampleEvents=events.filter(e=>e.samples.length>1);
+  const followUps=events.filter(e=>/RESAMPLING|FOLLOW_UP/i.test(e.eventType||'')||e.parentEventId);
+  const lacksQualifyingEvidence=e=>e.evidenceStatus==='NO_ATTACHMENT'||!(e.evidence?.length);
+  const positiveEvidenceGaps=events.filter(lacksQualifyingEvidence);
+  const auditPositiveEvents=positiveEvents().filter(e=>APP.selectedYears.has(String(e.year)));
+  const auditPositiveEvidenceGaps=auditPositiveEvents.filter(lacksQualifyingEvidence);
+  const pending=getSelectedPendingEvents();
+  const pendingEvidenceGaps=pending.filter(lacksQualifyingEvidence);
+  const signals=[];
+  if(recurringLocations.length){
+    const crossYear=recurringLocations.filter(x=>x.years.length>1);
+    signals.push(`Recurring detection signal: ${recurringLocations.map(x=>`${x.name} (${x.eventCount} events${x.years.length>1?`, ${formatYearList(x.years)}`:''})`).join('; ')}.${crossYear.length?' Cross-year recurrence may warrant review.':''}`);
+  }
+  const crossYearFindings=recurringFindings.filter(x=>x.years.length>1);
+  if(crossYearFindings.length)signals.push(`Cross-year finding pattern: ${crossYearFindings.map(x=>`${x.name} (${formatYearList(x.years)})`).join('; ')} requires attention in longitudinal review.`);
+  if(multiSampleEvents.length)signals.push(`Multiple-sample signal: ${multiSampleEvents.length} positive event${multiSampleEvents.length===1?' contains':'s contain'} more than one positive sample point; the largest contains ${Math.max(...multiSampleEvents.map(e=>e.samples.length))}.`);
+  if(followUps.length)signals.push(`Follow-up pattern: ${followUps.length} positive re-sampling or follow-up event${followUps.length===1?'':'s'} ${followUps.length===1?'is':'are'} present in the selected view and may warrant chain review.`);
+  if(positiveEvidenceGaps.length||quality.evidenceCoveragePct<100){
+    const evidenceParts=[];
+    if(events.length&&!positiveEvidenceGaps.length)evidenceParts.push('All dashboard-positive events in the current filtered view have qualifying evidence.');
+    if(positiveEvidenceGaps.length)evidenceParts.push(`${positiveEvidenceGaps.length} dashboard-positive event${positiveEvidenceGaps.length===1?'':'s'} in the current filtered view lack${positiveEvidenceGaps.length===1?'s':''} qualifying evidence.`);
+    const auditGapReasons=[];
+    if(auditPositiveEvidenceGaps.length)auditGapReasons.push(`${auditPositiveEvidenceGaps.length} dashboard-positive event${auditPositiveEvidenceGaps.length===1?'':'s'} in the selected-year audit scope lack${auditPositiveEvidenceGaps.length===1?'s':''} qualifying evidence`);
+    if(pendingEvidenceGaps.length)auditGapReasons.push(`${pendingEvidenceGaps.length} pending-review event${pendingEvidenceGaps.length===1?' has':'s have'} no qualifying attachment`);
+    if(auditGapReasons.length)evidenceParts.push(`Overall audit-scope evidence coverage is ${quality.evidenceCoveragePct}% because ${auditGapReasons.join(' and ')}.`);
+    else evidenceParts.push(`Overall audit-scope evidence coverage is ${quality.evidenceCoveragePct}%; an audit-scope evidence gap remains.`);
+    signals.push(`Evidence signal: ${evidenceParts.join(' ')}`);
+  }
+  if(pending.length)signals.push(`Audit signal: ${pending.length} pending-review event${pending.length===1?' requires':'s require'} attention and ${pending.length===1?'is':'are'} excluded from positive totals.`);
+  const comparison=describeYearComparison(getYearComparison(events));
+  if(comparison)signals.push(`Year comparison signal: ${comparison}`);
+  if(!signals.length)return 'No deterministic surveillance signal requiring specific attention was identified in the current filtered view.';
+  return signals.map((signal,index)=>`${index+1}. ${signal}`).join('\n');
+}
+
+function answerDeterministicQuestion(question){
+  const q=String(question||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+  const events=getFilteredPositiveEvents(),rows=rowsOf(events),period=selectedYearLabel();
+  const locations=getLocationRanking(events),findings=getFindingRanking(events),quality=filteredQualityMetrics();
+  const frequencyCue=/(paling\s+(banyak|kerap|common)|paling.*(banyak|kerap)|most\s+(common|frequent)|\btop\b)/.test(q);
+  const yearPeakCue=/(paling\s+(tinggi|banyak)|highest|most\s+positive)/.test(q);
+  if(/lokasi berulang|recurring location|repeated location/.test(q)){
+    const recurring=getRecurringLocations(events);
+    return recurring.length?`Recurring positive locations for ${period}: ${recurring.map(x=>`${x.name} (${x.eventCount} events)`).join('; ')}.`:`No location has more than one positive event in the selected ${period} view.`;
+  }
+  const comparisonIntent=(/(banding|beza|compare|comparison)/.test(q)&&(/tahun|\b20\d{2}\b/.test(q)))||(/tahun/.test(q)&&yearPeakCue);
+  if(comparisonIntent){
+    const comparison=getYearComparison(events);
+    if(comparison.counts.length<2)return `Only ${period} is selected, so a year-to-year comparison is not available.`;
+    if(/tahun/.test(q)&&yearPeakCue){
+      const highest=Math.max(...comparison.counts.map(x=>x.count));
+      const leaders=comparison.counts.filter(x=>x.count===highest).map(x=>x.year);
+      return `${formatYearList(leaders)} ${leaders.length===1?'has':'have'} the highest positive-event count in the selected view (${highest}). ${describeYearComparison(comparison)}`;
+    }
+    return describeYearComparison(comparison);
+  }
+  const salmonellaIntent=/\bsalmonella\b/.test(q)&&(/(apa|jenis|which|what|ditemui|detected|found|ada)/.test(q)||frequencyCue);
+  if(salmonellaIntent){
+    const salmonella=findings.filter(x=>/^Salmonella\b/i.test(x.name));
+    if(!salmonella.length)return `No Salmonella finding appears in the selected ${period} positive dataset.`;
+    if(frequencyCue)return `${salmonella[0].name} is the most common Salmonella finding in the selected ${period} view (${salmonella[0].samplePointCount} positive sample points).`;
+    return `Salmonella findings in the selected ${period} view: ${salmonella.map(x=>x.name).join(', ')}.`;
+  }
+  const locationCue=frequencyCue||/(most\s+positive|top\s+positive)/.test(q);
+  const locationIntent=/(lokasi|location|reban|tempat)/.test(q)&&locationCue&&/(positif|positive|kes)/.test(q);
+  if(locationIntent)return locations[0]?`${locations[0].name} has the most positive events in the selected ${period} view (${locations[0].eventCount}).`:`No positive location is present in the selected ${period} view.`;
+  const findingIntent=/(finding|patogen|pathogen|organisma|organism|bakteria|bacteria|bacterium)/.test(q)&&frequencyCue;
+  if(findingIntent)return findings[0]?`${findings[0].name} is the most common finding in the selected ${period} view (${findings[0].samplePointCount} positive sample points).`:`No positive finding is present in the selected ${period} view.`;
+  const countCue=/(berapa|jumlah|how many|count)/.test(q);
+  const sampleCountIntent=countCue&&/(sampel|sample point|sample)/.test(q)&&/(positif|positive)/.test(q);
+  const eventCountIntent=countCue&&/(kes|event)/.test(q)&&/(positif|positive)/.test(q);
+  if(sampleCountIntent)return `The selected ${period} view contains ${rows.length} positive sample point${rows.length===1?'':'s'}.`;
+  if(eventCountIntent)return `The selected ${period} view contains ${events.length} positive event${events.length===1?'':'s'}. Pending-review records are excluded.`;
+  if(/jumlah\s+(kes\s+)?positif|total\s+positive/.test(q))return `The selected ${period} view contains ${events.length} positive event${events.length===1?'':'s'} and ${rows.length} positive sample point${rows.length===1?'':'s'}. Pending-review records are excluded.`;
+  const evidenceIntent=/(data|evidence|bukti)/.test(q)&&/(lengkap|complete|coverage|liputan)/.test(q);
+  if(evidenceIntent)return `Evidence coverage for the selected ${period} year scope is ${quality.evidenceCoveragePct}%, with ${quality.verifiedEvents} verified positive event${quality.verifiedEvents===1?'':'s'}. NO_ATTACHMENT records do not qualify as evidence.`;
+  const pendingIntent=/(pending|belum\s+disahkan|semakan\s+tertangguh)/.test(q);
+  if(pendingIntent){
+    const pending=getSelectedPendingEvents();
+    const asksWhich=/(apa|mana|which|rekod)/.test(q);
+    const refs=uniq(pending.map(e=>e.labRef||e.eventId));
+    const detail=asksWhich&&refs.length?` Pending record${refs.length===1?'':'s'}: ${refs.join(', ')}.`:'';
+    return `${quality.pendingReview} event${quality.pendingReview===1?' is':'s are'} under pending review for the selected ${period} year scope and excluded from positive totals.${detail}`;
+  }
+  if(/executive summary|ringkasan/.test(q))return buildExecutiveSummary();
+  return 'AI Assist Phase 1A currently supports surveillance summary, comparison, location, finding, evidence and audit questions. Full natural-language AI is planned for a later phase.';
+}
+
+function setAIResponse(response){
+  aiResponse.replaceChildren();
+  if(response&&response.type==='briefing'&&Array.isArray(response.sections)){
+    const briefing=document.createElement('div');
+    briefing.className='ai-briefing';
+    response.sections.forEach(section=>{
+      const block=document.createElement('section');
+      block.className='ai-briefing-section';
+      const label=document.createElement('h3');
+      label.textContent=section.label;
+      const list=document.createElement('ul');
+      section.lines.forEach(line=>{
+        const item=document.createElement('li');
+        item.textContent=line;
+        list.appendChild(item);
+      });
+      block.append(label,list);
+      briefing.appendChild(block);
+    });
+    aiResponse.appendChild(briefing);
+    return;
+  }
+  const paragraph=document.createElement('p');
+  paragraph.textContent=String(response||'');
+  aiResponse.appendChild(paragraph);
+}
+
+function syncAIContext(){
+  if(typeof aiFilterContext==='undefined'||typeof aiResponse==='undefined')return;
+  const key=[...APP.selectedYears].sort().join(',')+'|'+APP.pathogen+'|'+APP.location;
+  aiFilterContext.textContent=activeFilterLabel();
+  if(APP.aiContextKey&&APP.aiContextKey!==key){
+    aiResponse.textContent='Dashboard filters changed. Choose a quick action or ask a question to analyse the updated view.';
+  }
+  APP.aiContextKey=key;
+}
+
 function renderTrend(events){
   const monthly=Array(12).fill(0);
   events.forEach(e=>monthly[monthIndexFromDate(e.date)]++);
@@ -244,6 +525,13 @@ filterLocation.onchange=e=>{APP.location=e.target.value;renderAll()};
 resetFilters.onclick=()=>{APP.pathogen=APP.location='ALL';filterPathogen.value=filterLocation.value='ALL';APP.selectedYears=new Set(SUPPORTED_YEARS);yearPills.querySelectorAll('[data-year]').forEach(b=>b.classList.add('active'));renderAll()};
 refreshData.onclick=()=>loadLive(true);
 showAllEvents.onclick=()=>{APP.showAll=!APP.showAll;showAllEvents.textContent=APP.showAll?'Ringkaskan':'Lihat Semua';renderTable(filteredEvents())};
+aiExecutiveSummary.onclick=()=>setAIResponse(buildExecutiveSummary());
+aiExplainView.onclick=()=>setAIResponse(buildCurrentViewExplanation());
+aiRiskSignals.onclick=()=>setAIResponse(buildRiskSignals());
+aiQuestionForm.onsubmit=e=>{
+  e.preventDefault();
+  setAIResponse(answerDeterministicQuestion(aiQuestion.value));
+};
 document.querySelectorAll('[data-close-event]').forEach(x=>x.onclick=closeEvent);
 document.querySelectorAll('[data-close-evidence]').forEach(x=>x.onclick=closeEvidence);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEvent();closeEvidence()}});

@@ -127,6 +127,38 @@
       </div>
       <div id="auditDetail" class="audit-detail"></div>
     </section>
+
+    <section class="panel ai-assist-panel" aria-labelledby="aiAssistTitle">
+      <div class="panel-title ai-assist-title">
+        <div><span class="eyebrow lime">INTELLIGENCE</span><h2 id="aiAssistTitle">AI ASSIST</h2></div>
+        <span class="ai-status-badge"><i></i> AI ASSIST · AUDITED MODE</span>
+      </div>
+      <div class="ai-assist-body">
+        <div class="ai-controls">
+          <form id="aiQuestionForm" class="ai-question-form">
+            <label for="aiQuestion">Ask ITUSurv</label>
+            <div class="ai-question-row">
+              <input id="aiQuestion" type="text" autocomplete="off" placeholder="Contoh: lokasi paling banyak positif" aria-describedby="aiSupportedHint">
+              <button type="submit" class="ai-ask-btn">ASK</button>
+            </div>
+            <small id="aiSupportedHint">Questions about summaries, comparisons, locations, findings, evidence and audit status.</small>
+          </form>
+          <div class="ai-quick-actions" aria-label="AI Assist quick actions">
+            <button id="aiExecutiveSummary" type="button">GENERATE EXECUTIVE SUMMARY</button>
+            <button id="aiExplainView" type="button">EXPLAIN CURRENT VIEW</button>
+            <button id="aiRiskSignals" type="button">IDENTIFY RISK SIGNALS</button>
+          </div>
+        </div>
+        <div class="ai-response-shell">
+          <div class="ai-response-head">
+            <span>AI RESPONSE</span>
+            <span id="aiFilterContext">Selected view</span>
+          </div>
+          <div id="aiResponse" class="ai-response" role="status" aria-live="polite">Choose a quick action or ask a supported surveillance question.</div>
+        </div>
+      </div>
+      <div class="ai-assist-footer">Interpretation based on audited ITUSurv data · Dataset status: PROVISIONAL</div>
+    </section>
   </main>
 
   <section class="panel events-panel">
