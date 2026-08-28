@@ -1,0 +1,10 @@
+{
+  "name": "ITU Positive Cases Surveillance Dashboard",
+  "short_name": "ITUSurv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030a10",
+  "theme_color": "#06121b",
+  "description": "Live poultry laboratory surveillance dashboard for ITU"
+}

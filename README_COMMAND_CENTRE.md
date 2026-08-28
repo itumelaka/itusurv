@@ -1,0 +1,52 @@
+# ITUSurv v1.0 Command Centre
+
+Live command-centre frontend wired to the production Google Apps Script surveillance endpoint.
+
+## Live API
+
+`https://script.google.com/macros/s/AKfycby8Bbss1WBswbDF1kLGqnPTwC0q3BcCqFCS3hz4dUn-S-4Zj7z3Pb4_O36CM5sX3gj3/exec`
+
+## Features
+
+- Live Google Sheet refresh
+- Force refresh button
+- Evidence links from spreadsheet
+- Audit/pending review layer
+- KPI recalculation from live filtered events
+- Monthly + cumulative trend
+- Recurring surveillance locations
+- Sample-point ranking
+- Pathogen/finding ranking
+- Deterministic key insights
+- Recent positive events
+- Event Detail modal
+- Evidence modal
+- PWA service worker
+- Projector/TV-friendly command-centre UI
+
+## Important
+
+`MVZT0048/24` remains excluded from positive KPI while pending evidence reconciliation.
+
+The frontend does not write to Google Sheets. It is read-only.
+
+## Local test
+
+From the repository root:
+
+```powershell
+npx serve .
+```
+
+Then open the localhost URL shown by `serve`.
+
+## v1.0.1 readability patch
+
+- Larger typography across filters, KPI cards, panels, rankings, hotspot cards and event table.
+- Improved projector/TV readability.
+- Loading copy changed to natural Bahasa Malaysia: `Memuatkan data terkini…`.
+
+## v1.0.3 presentation XL patch
+
+- Additional +3 to +4 size increase for hotspot cards, ranking panels, insights, audit matrix and recent events table.
+- Optimised further for projector / TV viewing distance.

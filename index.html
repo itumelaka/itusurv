@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06121b">
+  <meta name="description" content="ITU Poultry Surveillance Intelligence Dashboard">
+  <title>ITU Positive Cases Surveillance Dashboard</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/css/style.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div>
+<div class="ambient ambient-b"></div>
+
+<div class="app-shell">
+  <header class="hero">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><path d="M25 6h14M29 6v13L14 44c-3 6 1 13 8 13h20c7 0 11-7 8-13L35 19V6M22 38h20M25 47h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 43c8-5 15 7 25-1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+      <div class="brand-copy">
+        <span>INSTITUT</span><span>TEKNOLOGI</span><span>UNGGAS</span>
+      </div>
+    </div>
+
+    <div class="hero-title">
+      <h1>POSITIVE CASES SURVEILLANCE DASHBOARD</h1>
+      <p>Keputusan Makmal Ternakan Poltri ITU</p>
+    </div>
+
+    <div class="hero-status">
+      <div class="status-box status-ok">
+        <span class="status-icon">✓</span>
+        <div><strong>DATA PROVISIONAL</strong><small id="lastSync">Belum disegerakkan</small></div>
+      </div>
+      <div class="status-box status-warn">
+        <span class="status-icon">!</span>
+        <div><strong>AUDIT FLAG</strong><small><span id="auditCount">0</span> event pending review</small></div>
+      </div>
+    </div>
+  </header>
+
+  <section class="control-bar">
+    <div class="year-pills" id="yearPills"></div>
+    <label class="select-control">
+      <span>Patogen</span>
+      <select id="filterPathogen"><option value="ALL">Semua Patogen</option></select>
+    </label>
+    <label class="select-control">
+      <span>Lokasi</span>
+      <select id="filterLocation"><option value="ALL">Semua Lokasi</option></select>
+    </label>
+    <button id="resetFilters" class="control-btn">↻ Reset Filter</button>
+    <button id="refreshData" class="control-btn refresh-btn">
+      <span class="refresh-icon">⟳</span><span class="refresh-label">Refresh Data</span>
+    </button>
+  </section>
+
+  <section class="kpi-strip">
+    <article class="kpi-card green">
+      <div class="kpi-icon">⚗</div>
+      <div><span>POSITIVE SAMPLE POINTS</span><strong id="kpiSamples">0</strong><small>Verified positive analytical rows</small></div>
+    </article>
+    <article class="kpi-card cyan">
+      <div class="kpi-icon">▣</div>
+      <div><span>POSITIVE EVENTS</span><strong id="kpiEvents">0</strong><small>Events excl. pending review</small></div>
+    </article>
+    <article class="kpi-card teal">
+      <div class="kpi-icon">⌖</div>
+      <div><span>LOKASI TERLIBAT</span><strong id="kpiLocations">0</strong><small>Normalised locations</small></div>
+    </article>
+    <article class="kpi-card violet">
+      <div class="kpi-icon">✣</div>
+      <div><span>PATOGEN / ORGANISMA</span><strong id="kpiFindings">0</strong><small>Distinct findings</small></div>
+    </article>
+    <article class="quality-card">
+      <div class="quality-shield">◇</div>
+      <div class="quality-main"><span>DATA QUALITY</span><strong id="qualityCoverage">0%</strong><small>Evidence Coverage</small></div>
+      <div class="quality-mini"><b id="qualityVerified">0</b><span>VERIFIED</span></div>
+      <div class="quality-mini"><b id="qualityPending">0</b><span>PENDING</span></div>
+    </article>
+  </section>
+
+  <main class="command-grid">
+    <section class="panel trend-panel">
+      <div class="panel-title">
+        <div><span class="eyebrow">TREND</span><h2>POSITIVE EVENTS MENGIKUT BULAN</h2></div>
+        <span class="chip">Event-level</span>
+      </div>
+      <div class="chart-legend">
+        <span><i class="legend-bar"></i> Jumlah Positif (Bulanan)</span>
+        <span><i class="legend-line"></i> Jumlah Positif (Tahunan Kumulatif)</span>
+      </div>
+      <div id="trendChart" class="trend-chart"></div>
+      <div id="auditNote" class="audit-note">ⓘ Audit note akan dipaparkan di sini.</div>
+    </section>
+
+    <section class="panel hotspot-panel">
+      <div class="panel-title">
+        <div><span class="eyebrow lime">HOTSPOT</span><h2>RECURRING SURVEILLANCE LOCATIONS</h2></div>
+      </div>
+      <div id="hotspotGrid" class="hotspot-grid"></div>
+    </section>
+
+    <section class="panel compact-panel">
+      <div class="panel-title"><div><span class="eyebrow">SAMPLE POINT</span><h2>TOP SAMPLE POINT POSITIF</h2></div></div>
+      <div id="sampleRank" class="rank-list"></div>
+    </section>
+
+    <section class="panel compact-panel">
+      <div class="panel-title"><div><span class="eyebrow">DETECTION</span><h2>PATOGEN PALING KERAP DIKESAN</h2></div></div>
+      <div id="pathogenRank" class="rank-list"></div>
+    </section>
+
+    <section class="panel insight-panel">
+      <div class="panel-title"><div><span class="eyebrow lime">INTELLIGENCE</span><h2>KEY INSIGHTS</h2></div></div>
+      <div id="insightList" class="insight-list"></div>
+    </section>
+
+    <section class="panel audit-panel">
+      <div class="panel-title"><div><span class="eyebrow amber">EVIDENCE</span><h2>EVIDENCE & AUDIT STATUS</h2></div></div>
+      <div class="audit-matrix">
+        <div class="matrix-row matrix-head"><span>Status</span><span>Events</span><span>Evidence</span><span>Pending</span></div>
+        <div class="matrix-row"><span class="matrix-label ok">● Verified</span><b id="matrixVerifiedEvents">0</b><b id="matrixEvidence">0</b><b>0</b></div>
+        <div class="matrix-row"><span class="matrix-label warn">● Pending Review</span><b id="matrixPendingEvents">0</b><b>0</b><b id="matrixPending">0</b></div>
+      </div>
+      <div id="auditDetail" class="audit-detail"></div>
+    </section>
+  </main>
+
+  <section class="panel events-panel">
+    <div class="panel-title">
+      <div><span class="eyebrow">EVENTS</span><h2>RECENT POSITIVE EVENTS</h2></div>
+      <div class="panel-actions"><span id="recordsLoaded" class="chip"></span><button id="showAllEvents" class="mini-btn">Lihat Semua</button></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tarikh</th><th>Event ID</th><th>Lokasi / Reban</th><th>Patogen</th><th>Sample Point</th><th>Status</th><th>Evidence</th><th>Detail</th></tr></thead>
+        <tbody id="eventsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>ITU Poultry Surveillance Intelligence · Live API v1</span>
+    <span>AI/ND serology excluded from direct-positive KPI</span>
+  </footer>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay" aria-hidden="true">
+  <div class="loader-core"></div><strong>Memuatkan data terkini…</strong><small>Mengemas kini dashboard daripada Google Sheet & bukti makmal</small>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div id="eventModal" class="modal">
+  <div class="modal-backdrop" data-close-event></div>
+  <section class="modal-card">
+    <button class="modal-close" data-close-event>×</button>
+    <span class="eyebrow">EVENT DETAIL</span>
+    <h2 id="eventModalTitle"></h2>
+    <div id="eventModalMeta" class="meta-row"></div>
+    <div id="eventModalBody"></div>
+  </section>
+</div>
+
+<div id="evidenceModal" class="modal">
+  <div class="modal-backdrop" data-close-evidence></div>
+  <section class="modal-card">
+    <button class="modal-close" data-close-evidence>×</button>
+    <span class="eyebrow">SOURCE EVIDENCE</span>
+    <h2 id="evidenceModalTitle"></h2>
+    <p id="evidenceModalMeta" class="muted"></p>
+    <div id="evidenceLinks" class="evidence-links"></div>
+  </section>
+</div>
+
+<script>window.ITUSURV_API_URL = 'https://script.google.com/macros/s/AKfycby8Bbss1WBswbDF1kLGqnPTwC0q3BcCqFCS3hz4dUn-S-4Zj7z3Pb4_O36CM5sX3gj3/exec';</script>
+<script src="./assets/js/live-data.js"></script>
+<script src="./assets/js/app.js"></script>
+</body>
+</html>

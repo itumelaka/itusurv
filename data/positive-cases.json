@@ -1,0 +1,528 @@
+{
+  "metadata": {
+    "dataset_status": "PROVISIONAL",
+    "coverage": "2024-2025",
+    "updated": "2026-08-28",
+    "notes": [
+      "Audit in progress",
+      "MVZT0048/24 excluded from positive KPI pending source reconciliation",
+      "AI/ND serology excluded from direct-positive KPI",
+      "Evidence links added for available laboratory and serotyping reports"
+    ]
+  },
+  "events": [
+    {
+      "event_id": "2024-MVZT0048",
+      "date": "2024-01-10",
+      "year": 2024,
+      "month": "Jan",
+      "location": "Reban Ayam Kampung",
+      "lab_ref": "MVZT0048/24",
+      "classification": "PENDING_REVIEW",
+      "dashboard_positive": false,
+      "evidence_status": "NO_ATTACHMENT",
+      "event_type": "ROUTINE_SAMPLING",
+      "audit_note": "Spreadsheet states ISOLATED at Sangkar and Pallet Dedak, but no source report attachment was found. User review indicates no findings. Excluded from positive KPI pending source reconciliation.",
+      "evidence": [],
+      "samples": [
+        {
+          "sample_point": "Sangkar",
+          "organism": "Tidak disahkan",
+          "serotype": null
+        },
+        {
+          "sample_point": "Pallet Dedak",
+          "organism": "Tidak disahkan",
+          "serotype": null
+        }
+      ]
+    },
+    {
+      "event_id": "2024-MVZT0271",
+      "date": "2024-03-06",
+      "year": 2024,
+      "month": "Mac",
+      "location": "Reban Ayam Penelur",
+      "lab_ref": "MVZT0271/24",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "ROUTINE_SAMPLING",
+      "audit_note": "Bacteriology isolation with serotyping confirmation.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Bacteriology",
+          "url": "https://drive.google.com/file/d/1erg8SwSxlprepCIHdIEZiMqpHX77pHQP/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Laporan Serotyping",
+          "url": "https://drive.google.com/file/d/1nOLa-8tkadCnQYEkJUKcxdEVCO7JypLj/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Braenderup"
+        }
+      ]
+    },
+    {
+      "event_id": "2024-MVZT0326",
+      "date": "2024-03-20",
+      "year": 2024,
+      "month": "Mac",
+      "location": "Reban Ayam Penelur",
+      "lab_ref": "MVZT0326/24",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_REPORT",
+      "event_type": "PARASITOLOGY",
+      "audit_note": "Parasitology finding supported by laboratory report.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Parasitology",
+          "url": "https://drive.google.com/file/d/1xmHtGKaOy7Vba4vQFPSJ4GL5mL6ENDO7/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Mites",
+          "organism": "Dermanyssus gallinae",
+          "serotype": null
+        }
+      ]
+    },
+    {
+      "event_id": "2024-MVZT1693",
+      "date": "2024-08-09",
+      "year": 2024,
+      "month": "Ogos",
+      "location": "Reban Puyuh",
+      "lab_ref": "MVZT1693/24-A1",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "ROUTINE_SAMPLING",
+      "audit_note": "Serotyping completed 03/02/2025; event retained in sampling year 2024.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Bacteriology",
+          "url": "https://drive.google.com/file/d/1O4GKeWTSG8jwsWRKEs4xPrZV-nbVp8Kn/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Laporan Serotyping",
+          "url": "https://drive.google.com/file/d/1DrbrtwgUgzzcr8p_OSznVQkPlFxwMYhy/view"
+        },
+        {
+          "type": "FOLLOW_UP",
+          "label": "VRI Follow-up",
+          "url": "https://drive.google.com/file/d/1J3PJhDpx4XmnXSzmI9SopbOWz_omW09C/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Sangkar",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Jedburgh"
+        }
+      ]
+    },
+    {
+      "event_id": "2024-MVZT1933",
+      "date": "2024-08-20",
+      "year": 2024,
+      "month": "Ogos",
+      "location": "Reban Ayam Penelur",
+      "lab_ref": "MVZT1933/24-A1",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "ROUTINE_SAMPLING",
+      "audit_note": "Serotyping completed 04/03/2025; event retained in sampling year 2024.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Bacteriology",
+          "url": "https://drive.google.com/file/d/1kk2ud4jH2-J9geGYizf1Ub3TZoEorY2P/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Laporan Serotyping",
+          "url": "https://drive.google.com/file/d/1dZ9ZXT1JSg1HXTKTzVq0_vlSx0zjHBY7/view"
+        },
+        {
+          "type": "FOLLOW_UP",
+          "label": "VRI Follow-up",
+          "url": "https://drive.google.com/file/d/1ueuUoOz5TMIEK6g8vzhw9t4u7tIQhv0n/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Agona"
+        },
+        {
+          "sample_point": "Meja Collector",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Agona"
+        }
+      ]
+    },
+    {
+      "event_id": "2024-MVZT2900",
+      "date": "2024-11-15",
+      "year": 2024,
+      "month": "Nov",
+      "location": "Reban Ayam Pedaging",
+      "lab_ref": "MVZT2900/24",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "ROUTINE_SAMPLING",
+      "audit_note": "Bacteriology isolation with VRI serotyping confirmation.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Bacteriology",
+          "url": "https://drive.google.com/file/d/1voy0oBgkf0OkuaezObFocqjVtYdJD9Xb/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Laporan VRI / Serotyping",
+          "url": "https://drive.google.com/file/d/1RU9LvV2GXi4T3nVf9fWNe4S3MdR-pwIK/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Hindmarsh"
+        },
+        {
+          "sample_point": "Bekas Makanan",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Hindmarsh"
+        },
+        {
+          "sample_point": "Pengepung",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Hindmarsh"
+        }
+      ]
+    },
+    {
+      "event_id": "2024-MVZT3007",
+      "date": "2024-12-02",
+      "year": 2024,
+      "month": "Dis",
+      "location": "Reban Ayam Pedaging",
+      "lab_ref": "MVZT3007/24",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "ROUTINE_SAMPLING",
+      "audit_note": "Seven positive analytical sample points within one laboratory sampling event.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Bacteriology",
+          "url": "https://drive.google.com/file/d/1Kecqwc7LgD9UOh1t06iTunEmaRxNINsP/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Laporan VRI / Serotyping",
+          "url": "https://drive.google.com/file/d/1jZaC8E1gQmqjpGBmaI8yhgfnjPIexgFf/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Altona"
+        },
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Altona"
+        },
+        {
+          "sample_point": "Nipple Drinker",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Altona"
+        },
+        {
+          "sample_point": "Feeder Pan",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Altona"
+        },
+        {
+          "sample_point": "Cloaca",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Altona"
+        },
+        {
+          "sample_point": "Cloaca",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Altona"
+        },
+        {
+          "sample_point": "Cloaca",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Altona"
+        }
+      ]
+    },
+    {
+      "event_id": "2025-MVZT0331",
+      "date": "2025-02-25",
+      "year": 2025,
+      "month": "Feb",
+      "location": "Reban Kosong Ayam Kampung C",
+      "lab_ref": "MVZT0331/25",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "PRE_MOVE_EMPTY_HOUSE",
+      "audit_note": "Team confirmation: Reban C was empty at sampling. Sampling occurred before Ayam Kampung were moved from Reban A to Reban C.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Makmal MVZT0331",
+          "url": "https://drive.google.com/file/d/1qYMfnu8tgfSITCxldisnLicNomw2GNLu/view"
+        },
+        {
+          "type": "POSITIVE_CASE",
+          "label": "Laporan Kes Positif / VRI",
+          "url": "https://drive.google.com/file/d/1ibKv0bwXba_aOEBb9L6JUytVbZpdhagt/view"
+        },
+        {
+          "type": "FOLLOW_UP",
+          "label": "VRI Tambahan",
+          "url": "https://drive.google.com/file/d/1zmcS20XyGsRltvRQIh6FLvJp2WNsBiMu/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Paratyphi B"
+        },
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Weltevreden"
+        }
+      ]
+    },
+    {
+      "event_id": "2025-MVZT0332",
+      "date": "2025-02-25",
+      "year": 2025,
+      "month": "Feb",
+      "location": "Reban Ayam Kampung A",
+      "lab_ref": "MVZT0332/25",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_REPORT",
+      "event_type": "BACTERIOLOGY_AMR",
+      "audit_note": "Salmonella not isolated; E. coli isolated recorded in remarks / AMR testing.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Makmal / E. coli AMR",
+          "url": "https://drive.google.com/file/d/1jNv2G7fQ5YNLC5fg0peY60cwJyDRNp2w/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Cloaca",
+          "organism": "Escherichia coli",
+          "serotype": null
+        },
+        {
+          "sample_point": "Cloaca",
+          "organism": "Escherichia coli",
+          "serotype": null
+        }
+      ]
+    },
+    {
+      "event_id": "2025-PULLET-0505",
+      "date": "2025-05-05",
+      "year": 2025,
+      "month": "Mei",
+      "location": "Reban Pullet",
+      "lab_ref": "VRI follow-up",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "FOLLOW_UP_INVESTIGATION",
+      "audit_note": "Team confirmation: follow-up from Pullet health/mortality investigation. Separate chain from Reban C.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Makmal Pullet",
+          "url": "https://drive.google.com/file/d/1HsbhJwEj13yFN5GIckLzmc9TadgXK88V/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Pullet Serotyping VRI",
+          "url": "https://drive.google.com/file/d/1BC11JKtNASJhg54FIJvxAL5QRjEx3qy_/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Tabung Air",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Weltevreden"
+        }
+      ]
+    },
+    {
+      "event_id": "2025-AK-0505",
+      "date": "2025-05-05",
+      "year": 2025,
+      "month": "Mei",
+      "location": "Reban C Ayam Kampung",
+      "lab_ref": "VRI follow-up",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "RESAMPLING",
+      "parent_event_id": "2025-MVZT0331",
+      "audit_note": "Team confirmation: re-sampling Reban C after Ayam Kampung moved in; clearance follow-up.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Re-sampling Ayam Kampung",
+          "url": "https://drive.google.com/file/d/1bAjBdy6EHVOXE8LAzNNQwGyjFv__HnOq/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Reban Ayam Kampung Serotyping VRI",
+          "url": "https://drive.google.com/file/d/1P9vGpHdx8gxhoAJC6vXfMZEr2wgJGzC5/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Weltevreden"
+        }
+      ]
+    },
+    {
+      "event_id": "2025-MVZT1860",
+      "date": "2025-08-12",
+      "year": 2025,
+      "month": "Ogos",
+      "location": "Reban Ayam Penelur Kosong",
+      "lab_ref": "MVZT1860/25",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_SEROTYPING",
+      "event_type": "EMPTY_HOUSE_MONITORING",
+      "audit_note": "Positive environmental finding in empty layer house.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Makmal MVZT1860",
+          "url": "https://drive.google.com/file/d/17TnTOVVJEO5OgYjT2FtmxXcFnWvrnHX3/view"
+        },
+        {
+          "type": "SEROTYPING",
+          "label": "Laporan VRI / Serotyping",
+          "url": "https://drive.google.com/file/d/1F4XijKB8X7VIolllhCChVRgn96VeVlOv/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Lantai",
+          "organism": "Salmonella",
+          "serotype": "Salmonella Braenderup"
+        }
+      ]
+    },
+    {
+      "event_id": "2025-MVZT2221",
+      "date": "2025-09-30",
+      "year": 2025,
+      "month": "Sep",
+      "location": "Reban Ayam Pedaging",
+      "lab_ref": "MVZT2221/25",
+      "classification": "POSITIVE",
+      "dashboard_positive": true,
+      "evidence_status": "VERIFIED_REPORT",
+      "event_type": "BACTERIOLOGY",
+      "audit_note": "Salmonella not isolated; E. coli isolated recorded in remarks.",
+      "evidence": [
+        {
+          "type": "LAB_REPORT",
+          "label": "Laporan Makmal MVZT2221",
+          "url": "https://drive.google.com/file/d/1y3AuGwWujs12wfsxClBejcHGEaSLHAaQ/view"
+        },
+        {
+          "type": "POSITIVE_CASE",
+          "label": "Laporan Kes Positif / E. coli",
+          "url": "https://drive.google.com/file/d/1InzalxsMb1xGRD3wHVWVpA68cWhTaCWi/view"
+        }
+      ],
+      "samples": [
+        {
+          "sample_point": "Cloaca",
+          "organism": "Escherichia coli",
+          "serotype": null
+        },
+        {
+          "sample_point": "Cloaca",
+          "organism": "Escherichia coli",
+          "serotype": null
+        },
+        {
+          "sample_point": "Cloaca",
+          "organism": "Escherichia coli",
+          "serotype": null
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "date": "2025-02-25",
+      "title": "Pre-move sampling",
+      "location": "Reban Kosong Ayam Kampung C",
+      "detail": "Environmental sampling while Reban C was empty."
+    },
+    {
+      "date": "2025-02-25",
+      "title": "Positive environmental detection",
+      "location": "Reban Kosong Ayam Kampung C",
+      "detail": "Salmonella Paratyphi B and Salmonella Weltevreden detected."
+    },
+    {
+      "date": "2025-Q1/Q2",
+      "title": "Ayam Kampung moved into Reban C",
+      "location": "Reban C Ayam Kampung",
+      "detail": "Operational transition confirmed by team; exact move date pending."
+    },
+    {
+      "date": "2025-05-05",
+      "title": "Re-sampling / clearance follow-up",
+      "location": "Reban C Ayam Kampung",
+      "detail": "Lantai remained positive for Salmonella Weltevreden."
+    },
+    {
+      "date": "2025-05-14",
+      "title": "Farm-wide monitoring",
+      "location": "Multiple poultry units",
+      "detail": "Broader surveillance sampling carried out across the farm."
+    }
+  ]
+}

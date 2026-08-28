@@ -1,0 +1,192 @@
+
+const APP = {
+  data:null,
+  selectedYears:new Set(['2024','2025']),
+  pathogen:'ALL',
+  location:'ALL',
+  showAll:false,
+  lastGood:null
+};
+const MONTHS=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+const monthIndexFromDate=d=>{const n=Number(String(d).slice(5,7));return Number.isFinite(n)&&n>=1&&n<=12?n-1:0};
+const uniq=a=>[...new Set(a)].filter(Boolean).sort((a,b)=>String(a).localeCompare(String(b)));
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+const positiveEvents=()=>APP.data ? APP.data.events.filter(e=>e.dashboardPositive) : [];
+const rowsOf=events=>events.flatMap(e=>e.samples.map(s=>({event:e,sample:s})));
+const finding=s=>s.displayFinding||s.serotype||s.organism||'Tidak dinyatakan';
+
+function filteredEvents(){
+  return positiveEvents().filter(e=>{
+    const y=APP.selectedYears.has(String(e.year));
+    const l=APP.location==='ALL'||e.locationNormalised===APP.location;
+    const p=APP.pathogen==='ALL'||e.samples.some(s=>finding(s)===APP.pathogen);
+    return y&&l&&p;
+  }).map(e=>APP.pathogen==='ALL'?e:{...e,samples:e.samples.filter(s=>finding(s)===APP.pathogen)});
+}
+function countBy(arr,fn){return arr.reduce((m,x)=>{const k=fn(x);m[k]=(m[k]||0)+1;return m},{})}
+function showLoading(on){
+  loadingOverlay.classList.toggle('show',on);
+  loadingOverlay.setAttribute('aria-hidden',String(!on));
+  refreshData.classList.toggle('loading',on);
+  refreshData.disabled=on;
+}
+function toast(msg,error=false){
+  const el=document.getElementById('toast');el.textContent=msg;el.className='toast show'+(error?' error':'');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>el.className='toast',3200);
+}
+function formatSync(iso){
+  try{return new Intl.DateTimeFormat('ms-MY',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}).format(new Date(iso))}
+  catch{return iso}
+}
+async function loadLive(force=false){
+  showLoading(true);
+  try{
+    const years=APP.selectedYears.size?[...APP.selectedYears]:['2024','2025'];
+    const payload=await ITUSurvLive.fetchLatest({years,force});
+    APP.data=payload;APP.lastGood=payload;
+    populateFilters();renderAll();
+    lastSync.textContent='Dikemas kini: '+formatSync(payload.meta.generatedAt);
+    toast(force?'Data terkini berjaya disegerakkan.':'Live data berjaya dimuatkan.');
+  }catch(err){
+    console.error(err);
+    if(APP.lastGood){APP.data=APP.lastGood;renderAll();toast('Refresh gagal. Data terakhir dikekalkan.',true)}
+    else{
+      try{
+        const fallback=await fetch('./data/fallback.json',{cache:'no-store'});
+        if(fallback.ok){APP.data=await fallback.json();APP.lastGood=APP.data;populateFilters();renderAll();lastSync.textContent='Fallback dataset';toast('API gagal. Fallback dataset digunakan.',true)}
+        else throw new Error('Fallback unavailable');
+      }catch{toast('Gagal memuatkan data dashboard.',true)}
+    }
+  }finally{showLoading(false)}
+}
+function initYears(){
+  const years=['2024','2025'];
+  yearPills.innerHTML=years.map(y=>`<button class="year-pill active" data-year="${y}">${y}</button>`).join('');
+  yearPills.querySelectorAll('[data-year]').forEach(btn=>btn.onclick=()=>{
+    const y=btn.dataset.year;
+    if(APP.selectedYears.has(y) && APP.selectedYears.size>1) APP.selectedYears.delete(y); else APP.selectedYears.add(y);
+    btn.classList.toggle('active',APP.selectedYears.has(y));
+    renderAll();
+  });
+}
+function populateFilters(){
+  const events=positiveEvents();
+  const ps=uniq(rowsOf(events).map(x=>finding(x.sample)));
+  const ls=uniq(events.map(e=>e.locationNormalised));
+  const currentP=APP.pathogen,currentL=APP.location;
+  filterPathogen.innerHTML='<option value="ALL">Semua Patogen</option>'+ps.map(x=>`<option>${escapeHtml(x)}</option>`).join('');
+  filterLocation.innerHTML='<option value="ALL">Semua Lokasi</option>'+ls.map(x=>`<option>${escapeHtml(x)}</option>`).join('');
+  if(ps.includes(currentP)) filterPathogen.value=currentP; else APP.pathogen='ALL';
+  if(ls.includes(currentL)) filterLocation.value=currentL; else APP.location='ALL';
+}
+function renderAll(){
+  if(!APP.data)return;
+  const events=filteredEvents(),rows=rowsOf(events);
+  kpiSamples.textContent=rows.length;
+  kpiEvents.textContent=events.length;
+  kpiLocations.textContent=new Set(events.map(e=>e.locationNormalised)).size;
+  kpiFindings.textContent=new Set(rows.map(x=>finding(x.sample))).size;
+  qualityCoverage.textContent=APP.data.kpi.evidenceCoveragePct+'%';
+  qualityVerified.textContent=APP.data.kpi.verifiedEvents;
+  qualityPending.textContent=APP.data.kpi.pendingReview;
+  auditCount.textContent=APP.data.kpi.pendingReview;
+  recordsLoaded.textContent=`${events.length} event ditapis`;
+  renderTrend(events);renderHotspots(events);renderRanks(rows);renderInsights(events,rows);renderAudit();renderTable(events);
+}
+function renderTrend(events){
+  const monthly=Array(12).fill(0);
+  events.forEach(e=>monthly[monthIndexFromDate(e.date)]++);
+  let running=0;const cumulative=monthly.map(v=>(running+=v));
+  const maxM=Math.max(1,...monthly),maxC=Math.max(1,...cumulative);
+  const bars=`<div class="chart-bars">${MONTHS.map((m,i)=>{
+    const h=(monthly[i]/maxM)*82;
+    return `<div class="month-col" style="--bar-h:${h}%"><span class="month-value">${monthly[i]}</span><div class="month-bar" style="height:${Math.max(1,h)}%"></div><span class="month-label">${m.toUpperCase()}</span></div>`
+  }).join('')}</div>`;
+  const w=1000,h=205,pad=20,step=(w-pad*2)/11;
+  const pts=cumulative.map((v,i)=>({x:pad+i*step,y:h-10-(v/maxC)*(h-38)}));
+  const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+  const svg=`<div class="cum-line"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path class="cum-path" d="${path}"/>${pts.map((p,i)=>`<circle class="cum-dot" cx="${p.x}" cy="${p.y}" r="4"/><text class="cum-label" x="${p.x}" y="${Math.max(10,p.y-8)}" text-anchor="middle">${cumulative[i]}</text>`).join('')}</svg></div>`;
+  trendChart.innerHTML=bars+svg;
+  const pending=APP.data.pendingReview?.[0];
+  auditNote.innerHTML=pending?`ⓘ <b>${escapeHtml(pending.labRef)}</b> dikecualikan daripada metrik positif KPI dan menunggu semakan.`:'ⓘ Tiada event pending review.';
+}
+function renderHotspots(events){
+  const groups={};events.forEach(e=>(groups[e.locationNormalised]??=[]).push(e));
+  const cards=Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).slice(0,6);
+  hotspotGrid.innerHTML=cards.map(([loc,evs])=>{
+    const finds=uniq(rowsOf(evs).map(x=>finding(x.sample))).slice(0,3);
+    return `<article class="hotspot-card"><div class="radar"></div><div class="hotspot-copy"><strong>${escapeHtml(loc)}</strong><small>${finds.map(escapeHtml).join('<br>')}</small></div><span class="event-badge">${evs.length} EVENT${evs.length>1?'S':''}</span></article>`
+  }).join('')||'<p class="muted">Tiada hotspot dalam filter semasa.</p>';
+}
+function renderRankList(el,map,total){
+  const items=Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,7),max=items[0]?.[1]||1;
+  el.innerHTML=items.map(([name,v],i)=>{
+    const pct=total?((v/total)*100).toFixed(1):'0.0';
+    return `<div class="rank-row"><span class="rank-no">${i+1}</span><span class="rank-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span><div class="rank-track"><div class="rank-fill" style="width:${v/max*100}%"></div></div><span class="rank-count">${v}</span><span class="rank-pct">${pct}%</span></div>`
+  }).join('')||'<p class="muted">Tiada data.</p>';
+}
+function renderRanks(rows){
+  renderRankList(sampleRank,countBy(rows,x=>x.sample.samplePoint),rows.length);
+  renderRankList(pathogenRank,countBy(rows,x=>finding(x.sample)),rows.length);
+}
+function renderInsights(events,rows){
+  const sampleCounts=countBy(rows,x=>x.sample.samplePoint);
+  const findingCounts=countBy(rows,x=>finding(x.sample));
+  const locCounts=countBy(events,x=>x.locationNormalised);
+  const topSample=Object.entries(sampleCounts).sort((a,b)=>b[1]-a[1])[0];
+  const topFinding=Object.entries(findingCounts).sort((a,b)=>b[1]-a[1])[0];
+  const recurring=Object.entries(locCounts).filter(([,v])=>v>1).sort((a,b)=>b[1]-a[1]);
+  const evidence=APP.data.kpi.evidenceCoveragePct;
+  const insights=[];
+  if(topSample) insights.push({icon:'◎',html:`<b>${escapeHtml(topSample[0])}</b> ialah titik sampel dominan dengan ${topSample[1]} positive sample point.`});
+  if(topFinding) insights.push({icon:'✣',html:`Finding paling kerap ialah <b>${escapeHtml(topFinding[0])}</b> (${topFinding[1]} sample point).`});
+  if(recurring.length) insights.push({icon:'⌖',html:`Positif berulang dikesan di <b>${recurring.length} lokasi</b>, terutama ${escapeHtml(recurring[0][0])}.`});
+  insights.push({icon:'◇',html:`Evidence coverage kini <b>${evidence}%</b>; ${APP.data.kpi.pendingReview} event masih pending review.`});
+  insightList.innerHTML=insights.slice(0,4).map(x=>`<div class="insight-item"><span class="insight-icon">${x.icon}</span><p>${x.html}</p></div>`).join('');
+}
+function renderAudit(){
+  matrixVerifiedEvents.textContent=APP.data.kpi.verifiedEvents;
+  matrixEvidence.textContent=APP.data.kpi.verifiedEvents;
+  matrixPendingEvents.textContent=APP.data.kpi.pendingReview;
+  matrixPending.textContent=APP.data.kpi.pendingReview;
+  const p=APP.data.pendingReview||[];
+  auditDetail.innerHTML=p.length?p.map(x=>`⚠ ${escapeHtml(x.labRef)} — ${escapeHtml(x.reason)}`).join('<br>'):'✓ Tiada audit exception aktif.';
+}
+function renderTable(events){
+  const sorted=[...events].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const selected=APP.showAll?sorted:sorted.slice(0,8);
+  eventsTable.innerHTML=selected.map(e=>{
+    const first=e.samples[0]||{};
+    const findings=uniq(e.samples.map(finding)).join(', ');
+    const points=uniq(e.samples.map(s=>s.samplePoint)).join(', ');
+    const evCount=e.evidence?.length||0;
+    return `<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.eventId)}</td><td>${escapeHtml(e.locationNormalised)}</td><td>${escapeHtml(findings)}</td><td>${escapeHtml(points)}</td><td><span class="status-pill">Positive</span></td><td>${evCount?`<button class="evidence-btn" data-evidence="${escapeHtml(e.eventId)}">Lihat Bukti (${evCount})</button>`:`<button class="evidence-btn disabled">Tiada Lampiran</button>`}</td><td><button class="detail-btn" data-detail="${escapeHtml(e.eventId)}">Event Detail</button></td></tr>`
+  }).join('');
+  eventsTable.querySelectorAll('[data-evidence]').forEach(b=>b.onclick=()=>openEvidence(b.dataset.evidence));
+  eventsTable.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openEvent(b.dataset.detail));
+}
+function openEvidence(id){
+  const e=APP.data.events.find(x=>x.eventId===id);if(!e)return;
+  evidenceModalTitle.textContent='Bukti Makmal · '+e.labRef;
+  evidenceModalMeta.textContent=`${e.date} · ${e.locationNormalised} · ${e.evidenceStatus}`;
+  evidenceLinks.innerHTML=(e.evidence||[]).map(d=>`<a class="evidence-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(d.label)}</span><span>Buka ↗</span></a>`).join('')||'<p class="muted">Tiada lampiran evidence ditemui.</p>';
+  evidenceModal.classList.add('open');
+}
+function openEvent(id){
+  const e=APP.data.events.find(x=>x.eventId===id);if(!e)return;
+  eventModalTitle.textContent=e.labRef+' · '+e.locationNormalised;
+  eventModalMeta.innerHTML=[e.date,e.eventType,e.evidenceStatus,e.parentEventId?('Parent: '+e.parentEventId):''].filter(Boolean).map(x=>`<span class="meta-chip">${escapeHtml(String(x).replaceAll('_',' '))}</span>`).join('');
+  eventModalBody.innerHTML=`<div class="detail-block"><h4>Finding</h4><p>${e.samples.map(s=>`${escapeHtml(s.samplePoint)} — ${escapeHtml(finding(s))}`).join('<br>')}</p></div><div class="detail-block"><h4>Audit Note</h4><p>${escapeHtml(e.auditNote||'Tiada audit note.')}</p></div><div class="detail-block"><h4>Source Rows</h4><p>${escapeHtml((e.sourceRows||[]).join(', '))}</p></div>`;
+  eventModal.classList.add('open');
+}
+function closeEvent(){eventModal.classList.remove('open')}function closeEvidence(){evidenceModal.classList.remove('open')}
+filterPathogen.onchange=e=>{APP.pathogen=e.target.value;renderAll()};
+filterLocation.onchange=e=>{APP.location=e.target.value;renderAll()};
+resetFilters.onclick=()=>{APP.pathogen=APP.location='ALL';filterPathogen.value=filterLocation.value='ALL';APP.selectedYears=new Set(['2024','2025']);yearPills.querySelectorAll('[data-year]').forEach(b=>b.classList.add('active'));renderAll()};
+refreshData.onclick=()=>loadLive(true);
+showAllEvents.onclick=()=>{APP.showAll=!APP.showAll;showAllEvents.textContent=APP.showAll?'Ringkaskan':'Lihat Semua';renderTable(filteredEvents())};
+document.querySelectorAll('[data-close-event]').forEach(x=>x.onclick=closeEvent);
+document.querySelectorAll('[data-close-evidence]').forEach(x=>x.onclick=closeEvidence);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEvent();closeEvidence()}});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn))}
+initYears();loadLive(false);
