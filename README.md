@@ -10,7 +10,7 @@ The dashboard is designed for large-screen presentation on projectors and 60-inc
 
 ## Production Status
 
-**Current frontend release: v1.4.1**
+**Current frontend release: v1.5.0**
 
 Production dashboard:
 
@@ -127,3 +127,8 @@ Repository: `itumelaka/itusurv`
 GitHub Pages:
 
 `https://itumelaka.github.io/itusurv/`
+## Semua Keputusan
+
+The [all-results view](https://itumelaka.github.io/itusurv/results.html) shows individual, sanitised spreadsheet result rows grouped by month, type and outcome. Yearly records and dedicated AI/ND tables are selectable. The extra 2024 results and 2025 testing register are in the reference view because their entries can overlap the yearly tables.
+
+For a snapshot update, read formatted cell values from the spreadsheet and save a JSON object `{ modifiedAt, sheets }` privately. `modifiedAt` is the Drive modified timestamp and `sheets` maps confirmed tab names to arrays of row values. Run `node scripts/build-all-results.js input.json > data/all-results.json`. Check the change in record counts and statuses before publishing. Only commit the generated snapshot. It contains no source spreadsheet identifiers, report links, exact locations or raw notes. The positive-surveillance view continues to use the live API.

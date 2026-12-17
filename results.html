@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#06121b">
+  <title>Semua Keputusan · ITUSurv</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./assets/css/style.css">
+  <script src="./assets/js/results.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <header class="results-header">
+    <p class="eyebrow">INSTITUT TEKNOLOGI UNGGAS</p>
+    <h1>Semua Keputusan Makmal</h1>
+    <p>Satu rekod mewakili satu baris keputusan atau bacaan dalam spreadsheet.</p>
+    <p id="results-sync" class="muted" role="status">Memuatkan data…</p>
+  </header>
+  <nav class="results-nav" aria-label="Paparan ITUSurv">
+    <a href="./results.html" aria-current="page">Semua Keputusan</a>
+    <a href="./">Surveillance Positif</a>
+  </nav>
+  <main>
+    <section class="panel results-controls" aria-label="Penapis keputusan">
+      <label class="select-control"><span>Sumber rekod</span><select id="results-source">
+        <option value="results">Keputusan tahunan dan serologi</option>
+        <option value="main">Rekod tahunan</option>
+        <option value="serology">Jadual serologi AI/ND</option>
+        <option value="reference">Tab rujukan tambahan</option>
+      </select></label>
+      <label class="select-control"><span>Tahun</span><select id="results-year"><option value="">Semua tahun</option></select></label>
+      <label class="select-control"><span>Ujian</span><select id="results-test"><option value="">Semua ujian</option></select></label>
+      <label class="select-control"><span>Keputusan</span><select id="results-status"><option value="">Semua status</option></select></label>
+      <button id="results-reset" class="control-btn" type="button">Reset Filter</button>
+    </section>
+    <p id="results-scope" class="audit-note"></p>
+    <dl class="results-metrics" id="results-metrics" aria-label="Bilangan rekod mengikut status"></dl>
+    <section class="panel results-table-panel">
+      <div class="panel-title"><h2>Rekod makmal</h2><span class="chip" id="results-count"></span></div>
+      <div class="results-table-wrap">
+        <table class="results-table">
+          <thead><tr><th>Bulan</th><th>Ujian</th><th>Keputusan</th><th>Dapatan / bacaan</th><th>Bil. sampel</th></tr></thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </div>
+      <button class="control-btn results-more" type="button" id="results-more" hidden>Papar lagi</button>
+    </section>
+  </main>
+</div>
+</body>
+</html>
