@@ -10,7 +10,7 @@ The dashboard is designed for large-screen presentation on projectors and 60-inc
 
 ## Production Status
 
-**Current frontend release: v1.4.0**
+**Current frontend release: v1.4.1**
 
 Production dashboard:
 
@@ -18,7 +18,7 @@ Production dashboard:
 
 Current audited dashboard coverage: **2023, 2024 and 2025**.
 
-The **Ringkasan 2026** panel loads live aggregate counts from the existing API. Its figures are provisional pending a review of the laboratory reports. They are excluded from the 2023–2025 KPIs and AI Assist. Samples without recorded results are excluded from the 2026 positive counts.
+Select **2026** in the year filters to include its live positive records in the dashboard charts, KPIs, event table and AI Assist. It starts deselected so the initial view remains 2023–2025. Views including 2026 show the data as provisional pending a review of laboratory reports. Evidence coverage and verified totals are unavailable for views that include 2026. Samples without recorded results are excluded from the positive counts.
 
 Current dataset status: **PROVISIONAL** pending continued historical evidence reconciliation.
 
