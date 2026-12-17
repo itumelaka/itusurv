@@ -40,25 +40,66 @@ function formatSync(iso){
   try{return new Intl.DateTimeFormat('ms-MY',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}).format(new Date(iso))}
   catch{return iso}
 }
+const provisionalPanel = document.getElementById('provisional2026');
+const provisionalMetrics = document.getElementById('provisionalMetrics');
+const provisionalStatus = document.getElementById('provisionalStatus');
+const provisionalRefresh = document.getElementById('refreshProvisional');
+const provisionalFields = {
+  positiveSamplePoints: document.getElementById('provisionalSamples'),
+  positiveEvents: document.getElementById('provisionalEvents'),
+  locationsInvolved: document.getElementById('provisionalLocations')
+};
+
+async function loadProvisional(force = false) {
+  if (provisionalRefresh.disabled) return;
+  provisionalRefresh.disabled = true;
+  provisionalStatus.textContent = 'Memuatkan data 2026…';
+
+  try {
+    const { kpi } = await ITUSurvLive.fetchLatest({ years: ['2026'], force });
+    const fields = Object.keys(provisionalFields);
+    if (!fields.every(key => Number.isSafeInteger(kpi?.[key]) && kpi[key] >= 0)) {
+      throw new Error('KPI 2026 tidak lengkap');
+    }
+    for (const key of fields) provisionalFields[key].textContent = kpi[key];
+    provisionalMetrics.hidden = false;
+    provisionalStatus.textContent = 'Sampel yang masih menunggu keputusan dikecualikan.';
+  } catch (error) {
+    console.error(error);
+    provisionalStatus.textContent = provisionalMetrics.hidden
+      ? 'Data 2026 tidak tersedia buat masa ini.'
+      : 'Muat semula gagal. Angka terakhir yang berjaya dimuatkan masih dipaparkan.';
+  } finally {
+    provisionalRefresh.disabled = false;
+  }
+}
+
+provisionalPanel.addEventListener('toggle', () => {
+  if (provisionalPanel.open && provisionalMetrics.hidden) loadProvisional();
+});
+provisionalRefresh.addEventListener('click', () => loadProvisional(true));
+
 async function loadLive(force=false){
   showLoading(true);
   try{
     // Always fetch the complete supported dataset.
     // Year buttons only filter data already loaded in the browser.
     const payload=await ITUSurvLive.fetchLatest({years:SUPPORTED_YEARS,force});
-    APP.data=payload;APP.lastGood=payload;
+    APP.data=payload;
     populateFilters();renderAll();
+    APP.lastGood=payload;
     lastSync.textContent='Dikemas kini: '+formatSync(payload.meta.generatedAt);
     toast(force?'Data terkini berjaya disegerakkan.':'Live data berjaya dimuatkan.');
   }catch(err){
     console.error(err);
-    if(APP.lastGood){APP.data=APP.lastGood;renderAll();toast('Refresh gagal. Data terakhir dikekalkan.',true)}
-    else{
-      try{
-        const fallback=await fetch('./data/fallback.json',{cache:'no-store'});
-        if(fallback.ok){APP.data=await fallback.json();APP.lastGood=APP.data;populateFilters();renderAll();lastSync.textContent='Fallback dataset';toast('API gagal. Fallback dataset digunakan.',true)}
-        else throw new Error('Fallback unavailable');
-      }catch{toast('Gagal memuatkan data dashboard.',true)}
+    if (APP.lastGood) {
+      APP.data = APP.lastGood;
+      renderAll();
+      lastSync.textContent = 'Data terakhir: ' + formatSync(APP.lastGood.meta.generatedAt);
+      toast('Refresh gagal. Data terakhir dikekalkan.', true);
+    } else {
+      lastSync.textContent = 'Data tidak tersedia';
+      toast('Gagal memuatkan data dashboard. Cuba Refresh Data.', true);
     }
   }finally{showLoading(false)}
 }

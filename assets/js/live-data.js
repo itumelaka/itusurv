@@ -11,6 +11,10 @@ window.ITUSurvLive = {
     if (!response.ok) throw new Error('API HTTP '+response.status);
     const payload = await response.json();
     if (!payload.ok) throw new Error(payload.message || payload.error || 'API error');
+    const returnedYears = Array.isArray(payload.meta?.years) ? payload.meta.years.map(String) : [];
+    if (!years.every(year => returnedYears.includes(String(year))) || !Array.isArray(payload.events)) {
+      throw new Error('Respons dashboard tidak lengkap.');
+    }
     return payload;
   }
 };

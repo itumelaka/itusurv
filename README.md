@@ -10,13 +10,15 @@ The dashboard is designed for large-screen presentation on projectors and 60-inc
 
 ## Production Status
 
-**Current frontend release: v1.3.0**
+**Current frontend release: v1.4.0**
 
 Production dashboard:
 
 `https://itumelaka.github.io/itusurv/`
 
 Current audited dashboard coverage: **2023, 2024 and 2025**.
+
+The **Ringkasan 2026** panel loads live aggregate counts from the existing API. Its figures are provisional pending a review of the laboratory reports. They are excluded from the 2023–2025 KPIs and AI Assist. Samples without recorded results are excluded from the 2026 positive counts.
 
 Current dataset status: **PROVISIONAL** pending continued historical evidence reconciliation.
 
