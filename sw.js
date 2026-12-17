@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'itusurv-command-';
-const CACHE = CACHE_PREFIX + 'v1.4.1';
-const ASSETS = ['./', './index.html', './assets/css/style.css', './assets/js/live-data.js', './assets/js/app.js', './manifest.webmanifest'];
+const CACHE = CACHE_PREFIX + 'v1.5.0';
+const ASSETS = ['./', './index.html', './assets/css/style.css', './assets/js/live-data.js', './assets/js/app.js', './manifest.webmanifest', './results.html', './assets/js/results.js', './data/all-results.json'];
 const assetUrls = new Set(ASSETS.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener('install', event => {
