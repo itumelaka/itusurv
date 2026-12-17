@@ -41,21 +41,7 @@
     </div>
   </header>
 
-  <details class="panel provisional-panel" id="provisional2026">
-    <summary>Ringkasan 2026 <span class="chip">Provisional</span></summary>
-    <p>Angka daripada rekod keputusan dalam spreadsheet. Semakan laporan makmal masih belum selesai. Ringkasan ini diasingkan daripada KPI 2023–2025.</p>
-    <dl class="provisional-kpis" id="provisionalMetrics" hidden>
-      <div><dt>Titik sampel positif</dt><dd id="provisionalSamples">—</dd></div>
-      <div><dt>Event positif</dt><dd id="provisionalEvents">—</dd></div>
-      <div><dt>Lokasi terlibat</dt><dd id="provisionalLocations">—</dd></div>
-    </dl>
-    <div class="provisional-footer">
-      <p id="provisionalStatus" role="status"></p>
-      <button type="button" id="refreshProvisional" class="control-btn">Muat semula 2026</button>
-    </div>
-  </details>
-
-  <section class="control-bar" aria-label="Penapis data 2023–2025">
+  <section class="control-bar" aria-label="Penapis tahun dan data">
     <div class="year-pills" id="yearPills"></div>
     <label class="select-control">
       <span>Patogen</span>
@@ -74,7 +60,7 @@
   <section class="kpi-strip">
     <article class="kpi-card green">
       <div class="kpi-icon">⚗</div>
-      <div><span>POSITIVE SAMPLE POINTS</span><strong id="kpiSamples">—</strong><small>Verified positive analytical rows</small></div>
+      <div><span>POSITIVE SAMPLE POINTS</span><strong id="kpiSamples">—</strong><small id="sampleStatus">Verified positive analytical rows</small></div>
     </article>
     <article class="kpi-card cyan">
       <div class="kpi-icon">▣</div>
@@ -145,7 +131,7 @@
     <section class="panel ai-assist-panel" aria-labelledby="aiAssistTitle">
       <div class="panel-title ai-assist-title">
         <div><span class="eyebrow lime">INTELLIGENCE</span><h2 id="aiAssistTitle">AI ASSIST</h2></div>
-        <span class="ai-status-badge"><i></i> AI ASSIST · AUDITED MODE</span>
+        <span class="ai-status-badge"><i></i> <span id="aiMode">AI ASSIST · AUDITED MODE</span></span>
       </div>
       <div class="ai-assist-body">
         <div class="ai-controls">
@@ -171,7 +157,7 @@
           <div id="aiResponse" class="ai-response" role="status" aria-live="polite">Choose a quick action or ask a supported surveillance question.</div>
         </div>
       </div>
-      <div class="ai-assist-footer">Interpretation based on audited ITUSurv data · Dataset status: PROVISIONAL</div>
+      <div class="ai-assist-footer" id="aiDataScope">Interpretation based on audited ITUSurv data · Dataset status: PROVISIONAL</div>
     </section>
   </main>
 

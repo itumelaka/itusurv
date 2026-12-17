@@ -1,8 +1,11 @@
 
-const SUPPORTED_YEARS=['2023','2024','2025'];
+const AUDITED_YEARS = ['2023', '2024', '2025'];
+const PROVISIONAL_YEAR = '2026';
+const SUPPORTED_YEARS = [...AUDITED_YEARS, PROVISIONAL_YEAR];
+const PROVISIONAL_NOTE = 'Data 2026 sementara. Semakan laporan makmal belum selesai.';
 const APP = {
   data:null,
-  selectedYears:new Set(SUPPORTED_YEARS),
+  selectedYears:new Set(AUDITED_YEARS),
   pathogen:'ALL',
   location:'ALL',
   showAll:false,
@@ -40,45 +43,6 @@ function formatSync(iso){
   try{return new Intl.DateTimeFormat('ms-MY',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}).format(new Date(iso))}
   catch{return iso}
 }
-const provisionalPanel = document.getElementById('provisional2026');
-const provisionalMetrics = document.getElementById('provisionalMetrics');
-const provisionalStatus = document.getElementById('provisionalStatus');
-const provisionalRefresh = document.getElementById('refreshProvisional');
-const provisionalFields = {
-  positiveSamplePoints: document.getElementById('provisionalSamples'),
-  positiveEvents: document.getElementById('provisionalEvents'),
-  locationsInvolved: document.getElementById('provisionalLocations')
-};
-
-async function loadProvisional(force = false) {
-  if (provisionalRefresh.disabled) return;
-  provisionalRefresh.disabled = true;
-  provisionalStatus.textContent = 'Memuatkan data 2026…';
-
-  try {
-    const { kpi } = await ITUSurvLive.fetchLatest({ years: ['2026'], force });
-    const fields = Object.keys(provisionalFields);
-    if (!fields.every(key => Number.isSafeInteger(kpi?.[key]) && kpi[key] >= 0)) {
-      throw new Error('KPI 2026 tidak lengkap');
-    }
-    for (const key of fields) provisionalFields[key].textContent = kpi[key];
-    provisionalMetrics.hidden = false;
-    provisionalStatus.textContent = 'Sampel yang masih menunggu keputusan dikecualikan.';
-  } catch (error) {
-    console.error(error);
-    provisionalStatus.textContent = provisionalMetrics.hidden
-      ? 'Data 2026 tidak tersedia buat masa ini.'
-      : 'Muat semula gagal. Angka terakhir yang berjaya dimuatkan masih dipaparkan.';
-  } finally {
-    provisionalRefresh.disabled = false;
-  }
-}
-
-provisionalPanel.addEventListener('toggle', () => {
-  if (provisionalPanel.open && provisionalMetrics.hidden) loadProvisional();
-});
-provisionalRefresh.addEventListener('click', () => loadProvisional(true));
-
 async function loadLive(force=false){
   showLoading(true);
   try{
@@ -103,18 +67,32 @@ async function loadLive(force=false){
     }
   }finally{showLoading(false)}
 }
-function initYears(){
-  const years=SUPPORTED_YEARS;
-  yearPills.innerHTML=years.map(y=>`<button class="year-pill active" data-year="${y}">${y}</button>`).join('');
-  yearPills.querySelectorAll('[data-year]').forEach(btn=>btn.onclick=()=>{
-    const y=btn.dataset.year;
-    if(APP.selectedYears.has(y) && APP.selectedYears.size>1) APP.selectedYears.delete(y); else APP.selectedYears.add(y);
-    btn.classList.toggle('active',APP.selectedYears.has(y));
-    renderAll();
+function syncYearButtons() {
+  yearPills.querySelectorAll('[data-year]').forEach(button => {
+    const selected = APP.selectedYears.has(button.dataset.year);
+    button.classList.toggle('active', selected);
+    button.setAttribute('aria-pressed', String(selected));
+  });
+}
+
+function initYears() {
+  yearPills.innerHTML = SUPPORTED_YEARS.map(year =>
+    `<button class="year-pill" type="button" data-year="${year}">${year}</button>`
+  ).join('');
+  syncYearButtons();
+  yearPills.querySelectorAll('[data-year]').forEach(button => {
+    button.onclick = () => {
+      const year = button.dataset.year;
+      if (APP.selectedYears.has(year) && APP.selectedYears.size > 1) APP.selectedYears.delete(year);
+      else APP.selectedYears.add(year);
+      syncYearButtons();
+      populateFilters();
+      renderAll();
+    };
   });
 }
 function populateFilters(){
-  const events=positiveEvents();
+  const events = positiveEvents().filter(event => APP.selectedYears.has(String(event.year)));
   const ps=uniq(rowsOf(events).map(x=>finding(x.sample)));
   const ls=uniq(events.map(e=>e.locationNormalised));
   const currentP=APP.pathogen,currentL=APP.location;
@@ -131,10 +109,13 @@ function renderAll(){
   kpiLocations.textContent=new Set(events.map(e=>e.locationNormalised)).size;
   kpiFindings.textContent=new Set(rows.map(x=>finding(x.sample))).size;
   const quality=filteredQualityMetrics();
-  qualityCoverage.textContent=quality.evidenceCoveragePct+'%';
-  qualityVerified.textContent=quality.verifiedEvents;
-  qualityPending.textContent=quality.pendingReview;
-  auditCount.textContent=quality.pendingReview;
+  document.getElementById('sampleStatus').textContent = quality.provisional
+    ? 'Includes provisional 2026 results'
+    : 'Verified positive analytical rows';
+  qualityCoverage.textContent = quality.provisional ? '—' : quality.evidenceCoveragePct + '%';
+  qualityVerified.textContent = quality.verifiedEvents ?? '—';
+  qualityPending.textContent = quality.pendingReview ?? '—';
+  auditCount.textContent = quality.pendingReview ?? '—';
   recordsLoaded.textContent=`${events.length} event ditapis`;
   renderTrend(events);renderHotspots(events);renderRanks(rows);renderInsights(events,rows,quality);renderAudit(quality);renderTable(events);syncAIContext();
 }
@@ -148,6 +129,9 @@ function filteredQualityEvents(){
 }
 
 function filteredQualityMetrics(){
+  if (APP.selectedYears.has(PROVISIONAL_YEAR)) {
+    return { provisional: true, evidenceCoveragePct: null, verifiedEvents: null, pendingReview: null };
+  }
   const q=filteredQualityEvents();
   const hasAuditedEvidence=e=>e.evidenceStatus!=='NO_ATTACHMENT' && (e.evidence?.length||0)>0;
   const verified=q.filter(e=>e.dashboardPositive && hasAuditedEvidence(e)).length;
@@ -285,7 +269,7 @@ function buildExecutiveSummary(){
       },
       {
         label:'DATA QUALITY',
-        lines:[
+        lines: quality.provisional ? [PROVISIONAL_NOTE] : [
           `Audit-scope evidence coverage: ${quality.evidenceCoveragePct}%.`,
           `${quality.pendingReview} event${quality.pendingReview===1?' remains':'s remain'} under pending review.`
         ]
@@ -304,10 +288,14 @@ function buildCurrentViewExplanation(){
   ];
   if(locations[0])parts.push(`The largest location concentration is ${locations[0].name}, with ${locations[0].eventCount} positive event${locations[0].eventCount===1?'':'s'}.`);
   if(findings[0])parts.push(`The largest finding concentration is ${findings[0].name}, appearing in ${findings[0].samplePointCount} positive sample point${findings[0].samplePointCount===1?'':'s'}.`);
-  if(quality.evidenceCoveragePct<100)parts.push(`Evidence coverage is ${quality.evidenceCoveragePct}%, so the view has a documented data-quality limitation.`);
-  else parts.push('Evidence coverage is complete for the dashboard-relevant events in the selected year scope.');
-  if(pending.length)parts.push(`${pending.length} pending-review event${pending.length===1?'':'s'} may affect interpretation but ${pending.length===1?'is':'are'} excluded from positive totals and rankings.`);
-  else parts.push('No pending-review event affects this selected year scope.');
+  if (quality.provisional) {
+    parts.push(PROVISIONAL_NOTE);
+  } else {
+    if(quality.evidenceCoveragePct<100)parts.push(`Evidence coverage is ${quality.evidenceCoveragePct}%, so the view has a documented data-quality limitation.`);
+    else parts.push('Evidence coverage is complete for the dashboard-relevant events in the selected year scope.');
+    if(pending.length)parts.push(`${pending.length} pending-review event${pending.length===1?'':'s'} may affect interpretation but ${pending.length===1?'is':'are'} excluded from positive totals and rankings.`);
+    else parts.push('No pending-review event affects this selected year scope.');
+  }
   return parts.join(' ');
 }
 
@@ -331,7 +319,8 @@ function buildRiskSignals(){
   if(crossYearFindings.length)signals.push(`Cross-year finding pattern: ${crossYearFindings.map(x=>`${x.name} (${formatYearList(x.years)})`).join('; ')} requires attention in longitudinal review.`);
   if(multiSampleEvents.length)signals.push(`Multiple-sample signal: ${multiSampleEvents.length} positive event${multiSampleEvents.length===1?' contains':'s contain'} more than one positive sample point; the largest contains ${Math.max(...multiSampleEvents.map(e=>e.samples.length))}.`);
   if(followUps.length)signals.push(`Follow-up pattern: ${followUps.length} positive re-sampling or follow-up event${followUps.length===1?'':'s'} ${followUps.length===1?'is':'are'} present in the selected view and may warrant chain review.`);
-  if(positiveEvidenceGaps.length||quality.evidenceCoveragePct<100){
+  if (quality.provisional) signals.push(PROVISIONAL_NOTE);
+  else if(positiveEvidenceGaps.length||quality.evidenceCoveragePct<100){
     const evidenceParts=[];
     if(events.length&&!positiveEvidenceGaps.length)evidenceParts.push('All dashboard-positive events in the current filtered view have qualifying evidence.');
     if(positiveEvidenceGaps.length)evidenceParts.push(`${positiveEvidenceGaps.length} dashboard-positive event${positiveEvidenceGaps.length===1?'':'s'} in the current filtered view lack${positiveEvidenceGaps.length===1?'s':''} qualifying evidence.`);
@@ -389,8 +378,10 @@ function answerDeterministicQuestion(question){
   if(eventCountIntent)return `The selected ${period} view contains ${events.length} positive event${events.length===1?'':'s'}. Pending-review records are excluded.`;
   if(/jumlah\s+(kes\s+)?positif|total\s+positive/.test(q))return `The selected ${period} view contains ${events.length} positive event${events.length===1?'':'s'} and ${rows.length} positive sample point${rows.length===1?'':'s'}. Pending-review records are excluded.`;
   const evidenceIntent=/(data|evidence|bukti)/.test(q)&&/(lengkap|complete|coverage|liputan)/.test(q);
+  if (evidenceIntent && quality.provisional) return PROVISIONAL_NOTE;
   if(evidenceIntent)return `Evidence coverage for the selected ${period} year scope is ${quality.evidenceCoveragePct}%, with ${quality.verifiedEvents} verified positive event${quality.verifiedEvents===1?'':'s'}. NO_ATTACHMENT records do not qualify as evidence.`;
   const pendingIntent=/(pending|belum\s+disahkan|semakan\s+tertangguh)/.test(q);
+  if (pendingIntent && quality.provisional) return PROVISIONAL_NOTE;
   if(pendingIntent){
     const pending=getSelectedPendingEvents();
     const asksWhich=/(apa|mana|which|rekod)/.test(q);
@@ -432,7 +423,10 @@ function setAIResponse(response){
 function syncAIContext(){
   if(typeof aiFilterContext==='undefined'||typeof aiResponse==='undefined')return;
   const key=[...APP.selectedYears].sort().join(',')+'|'+APP.pathogen+'|'+APP.location;
-  aiFilterContext.textContent=activeFilterLabel();
+  const provisional = APP.selectedYears.has(PROVISIONAL_YEAR);
+  aiFilterContext.textContent = activeFilterLabel() + (provisional ? ' · Provisional' : '');
+  document.getElementById('aiMode').textContent = provisional ? 'AI ASSIST · PROVISIONAL MODE' : 'AI ASSIST · AUDITED MODE';
+  document.getElementById('aiDataScope').textContent = provisional ? PROVISIONAL_NOTE : 'Interpretation based on audited ITUSurv data · Dataset status: PROVISIONAL';
   if(APP.aiContextKey&&APP.aiContextKey!==key){
     aiResponse.textContent='Dashboard filters changed. Choose a quick action or ask a question to analyse the updated view.';
   }
@@ -457,7 +451,7 @@ function renderTrend(events){
     const e=APP.data.events.find(ev=>ev.eventId===x.eventId);
     return e && APP.selectedYears.has(String(e.year));
   });
-  auditNote.innerHTML=pending?`ⓘ <b>${escapeHtml(pending.labRef)}</b> dikecualikan daripada metrik positif KPI dan menunggu semakan.`:'ⓘ Tiada event pending review untuk tahun dipilih.';
+  auditNote.innerHTML=APP.selectedYears.has(PROVISIONAL_YEAR) ? PROVISIONAL_NOTE : pending?`ⓘ <b>${escapeHtml(pending.labRef)}</b> dikecualikan daripada metrik positif KPI dan menunggu semakan.`:'ⓘ Tiada event pending review untuk tahun dipilih.';
 }
 function renderHotspots(events){
   const groups={};events.forEach(e=>(groups[e.locationNormalised]??=[]).push(e));
@@ -490,19 +484,19 @@ function renderInsights(events,rows,quality){
   if(topSample) insights.push({icon:'◎',html:`<b>${escapeHtml(topSample[0])}</b> ialah titik sampel dominan dengan ${topSample[1]} positive sample point.`});
   if(topFinding) insights.push({icon:'✣',html:`Finding paling kerap ialah <b>${escapeHtml(topFinding[0])}</b> (${topFinding[1]} sample point).`});
   if(recurring.length) insights.push({icon:'⌖',html:`Positif berulang dikesan di <b>${recurring.length} lokasi</b>, terutama ${escapeHtml(recurring[0][0])}.`});
-  insights.push({icon:'◇',html:`Evidence coverage kini <b>${evidence}%</b>; ${quality.pendingReview} event masih pending review untuk tahun dipilih.`});
+  insights.push({icon:'◇',html: quality.provisional ? PROVISIONAL_NOTE : `Evidence coverage kini <b>${evidence}%</b>; ${quality.pendingReview} event masih pending review untuk tahun dipilih.`});
   insightList.innerHTML=insights.slice(0,4).map(x=>`<div class="insight-item"><span class="insight-icon">${x.icon}</span><p>${x.html}</p></div>`).join('');
 }
 function renderAudit(quality){
-  matrixVerifiedEvents.textContent=quality.verifiedEvents;
-  matrixEvidence.textContent=quality.verifiedEvents;
-  matrixPendingEvents.textContent=quality.pendingReview;
-  matrixPending.textContent=quality.pendingReview;
+  matrixVerifiedEvents.textContent = quality.verifiedEvents ?? '—';
+  matrixEvidence.textContent = quality.verifiedEvents ?? '—';
+  matrixPendingEvents.textContent = quality.pendingReview ?? '—';
+  matrixPending.textContent = quality.pendingReview ?? '—';
   const p=(APP.data.pendingReview||[]).filter(x=>{
     const e=APP.data.events.find(ev=>ev.eventId===x.eventId);
     return e && APP.selectedYears.has(String(e.year));
   });
-  auditDetail.innerHTML=p.length?p.map(x=>`⚠ ${escapeHtml(x.labRef)} — ${escapeHtml(x.reason)}`).join('<br>'):'✓ Tiada audit exception aktif.';
+  auditDetail.innerHTML=quality.provisional ? PROVISIONAL_NOTE : p.length?p.map(x=>`⚠ ${escapeHtml(x.labRef)} — ${escapeHtml(x.reason)}`).join('<br>'):'✓ Tiada audit exception aktif.';
 }
 function renderTable(events){
   const sorted=[...events].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -512,7 +506,7 @@ function renderTable(events){
     const findings=uniq(e.samples.map(finding)).join(', ');
     const points=uniq(e.samples.map(s=>s.samplePoint)).join(', ');
     const evCount=e.evidence?.length||0;
-    return `<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.eventId)}</td><td>${escapeHtml(e.locationNormalised)}</td><td>${escapeHtml(findings)}</td><td>${escapeHtml(points)}</td><td><span class="status-pill">Positive</span></td><td>${evCount?`<button class="evidence-btn" data-evidence="${escapeHtml(e.eventId)}">Lihat Bukti (${evCount})</button>`:`<button class="evidence-btn disabled">Tiada Lampiran</button>`}</td><td><button class="detail-btn" data-detail="${escapeHtml(e.eventId)}">Event Detail</button></td></tr>`
+    return `<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.eventId)}</td><td>${escapeHtml(e.locationNormalised)}</td><td>${escapeHtml(findings)}</td><td>${escapeHtml(points)}</td><td><span class="status-pill">${String(e.year) === PROVISIONAL_YEAR ? 'Provisional' : 'Positive'}</span></td><td>${evCount?`<button class="evidence-btn" data-evidence="${escapeHtml(e.eventId)}">Lihat Bukti (${evCount})</button>`:`<button class="evidence-btn disabled">Tiada Lampiran</button>`}</td><td><button class="detail-btn" data-detail="${escapeHtml(e.eventId)}">Event Detail</button></td></tr>`
   }).join('');
   eventsTable.querySelectorAll('[data-evidence]').forEach(b=>b.onclick=()=>openEvidence(b.dataset.evidence));
   eventsTable.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>openEvent(b.dataset.detail));
@@ -529,7 +523,7 @@ function renderTable(events){
             <span class="mobile-date">${escapeHtml(e.date)}</span>
             <strong>${escapeHtml(e.locationNormalised)}</strong>
           </div>
-          <span class="status-pill">Positive</span>
+          <span class="status-pill">${String(e.year) === PROVISIONAL_YEAR ? 'Provisional' : 'Positive'}</span>
         </div>
         <div class="mobile-event-id">${escapeHtml(e.eventId)}</div>
         <div class="mobile-event-grid">
@@ -549,21 +543,27 @@ function renderTable(events){
 function openEvidence(id){
   const e=APP.data.events.find(x=>x.eventId===id);if(!e)return;
   evidenceModalTitle.textContent='Bukti Makmal · '+e.labRef;
-  evidenceModalMeta.textContent=`${e.date} · ${e.locationNormalised} · ${e.evidenceStatus}`;
+  evidenceModalMeta.textContent = `${e.date} · ${e.locationNormalised} · ${String(e.year) === PROVISIONAL_YEAR ? 'Provisional' : e.evidenceStatus}`;
   evidenceLinks.innerHTML=(e.evidence||[]).map(d=>`<a class="evidence-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(d.label)}</span><span>Buka ↗</span></a>`).join('')||'<p class="muted">Tiada lampiran evidence ditemui.</p>';
   evidenceModal.classList.add('open');
 }
 function openEvent(id){
   const e=APP.data.events.find(x=>x.eventId===id);if(!e)return;
   eventModalTitle.textContent=e.labRef+' · '+e.locationNormalised;
-  eventModalMeta.innerHTML=[e.date,e.eventType,e.evidenceStatus,e.parentEventId?('Parent: '+e.parentEventId):''].filter(Boolean).map(x=>`<span class="meta-chip">${escapeHtml(String(x).replaceAll('_',' '))}</span>`).join('');
+  eventModalMeta.innerHTML=[e.date,e.eventType,String(e.year) === PROVISIONAL_YEAR ? 'Provisional' : e.evidenceStatus,e.parentEventId?('Parent: '+e.parentEventId):''].filter(Boolean).map(x=>`<span class="meta-chip">${escapeHtml(String(x).replaceAll('_',' '))}</span>`).join('');
   eventModalBody.innerHTML=`<div class="detail-block"><h4>Finding</h4><p>${e.samples.map(s=>`${escapeHtml(s.samplePoint)} — ${escapeHtml(finding(s))}`).join('<br>')}</p></div><div class="detail-block"><h4>Audit Note</h4><p>${escapeHtml(e.auditNote||'Tiada audit note.')}</p></div><div class="detail-block"><h4>Source Rows</h4><p>${escapeHtml((e.sourceRows||[]).join(', '))}</p></div>`;
   eventModal.classList.add('open');
 }
 function closeEvent(){eventModal.classList.remove('open')}function closeEvidence(){evidenceModal.classList.remove('open')}
 filterPathogen.onchange=e=>{APP.pathogen=e.target.value;renderAll()};
 filterLocation.onchange=e=>{APP.location=e.target.value;renderAll()};
-resetFilters.onclick=()=>{APP.pathogen=APP.location='ALL';filterPathogen.value=filterLocation.value='ALL';APP.selectedYears=new Set(SUPPORTED_YEARS);yearPills.querySelectorAll('[data-year]').forEach(b=>b.classList.add('active'));renderAll()};
+resetFilters.onclick = () => {
+  APP.pathogen = APP.location = 'ALL';
+  APP.selectedYears = new Set(AUDITED_YEARS);
+  syncYearButtons();
+  populateFilters();
+  renderAll();
+};
 refreshData.onclick=()=>loadLive(true);
 showAllEvents.onclick=()=>{APP.showAll=!APP.showAll;showAllEvents.textContent=APP.showAll?'Ringkaskan':'Lihat Semua';renderTable(filteredEvents())};
 aiExecutiveSummary.onclick=()=>setAIResponse(buildExecutiveSummary());
