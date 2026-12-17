@@ -36,12 +36,26 @@
       </div>
       <div class="status-box status-warn">
         <span class="status-icon">!</span>
-        <div><strong>AUDIT FLAG</strong><small><span id="auditCount">0</span> event pending review</small></div>
+        <div><strong>AUDIT FLAG</strong><small><span id="auditCount">—</span> event pending review</small></div>
       </div>
     </div>
   </header>
 
-  <section class="control-bar">
+  <details class="panel provisional-panel" id="provisional2026">
+    <summary>Ringkasan 2026 <span class="chip">Provisional</span></summary>
+    <p>Angka daripada rekod keputusan dalam spreadsheet. Semakan laporan makmal masih belum selesai. Ringkasan ini diasingkan daripada KPI 2023–2025.</p>
+    <dl class="provisional-kpis" id="provisionalMetrics" hidden>
+      <div><dt>Titik sampel positif</dt><dd id="provisionalSamples">—</dd></div>
+      <div><dt>Event positif</dt><dd id="provisionalEvents">—</dd></div>
+      <div><dt>Lokasi terlibat</dt><dd id="provisionalLocations">—</dd></div>
+    </dl>
+    <div class="provisional-footer">
+      <p id="provisionalStatus" role="status"></p>
+      <button type="button" id="refreshProvisional" class="control-btn">Muat semula 2026</button>
+    </div>
+  </details>
+
+  <section class="control-bar" aria-label="Penapis data 2023–2025">
     <div class="year-pills" id="yearPills"></div>
     <label class="select-control">
       <span>Patogen</span>
@@ -60,25 +74,25 @@
   <section class="kpi-strip">
     <article class="kpi-card green">
       <div class="kpi-icon">⚗</div>
-      <div><span>POSITIVE SAMPLE POINTS</span><strong id="kpiSamples">0</strong><small>Verified positive analytical rows</small></div>
+      <div><span>POSITIVE SAMPLE POINTS</span><strong id="kpiSamples">—</strong><small>Verified positive analytical rows</small></div>
     </article>
     <article class="kpi-card cyan">
       <div class="kpi-icon">▣</div>
-      <div><span>POSITIVE EVENTS</span><strong id="kpiEvents">0</strong><small>Events excl. pending review</small></div>
+      <div><span>POSITIVE EVENTS</span><strong id="kpiEvents">—</strong><small>Events excl. pending review</small></div>
     </article>
     <article class="kpi-card teal">
       <div class="kpi-icon">⌖</div>
-      <div><span>LOKASI TERLIBAT</span><strong id="kpiLocations">0</strong><small>Normalised locations</small></div>
+      <div><span>LOKASI TERLIBAT</span><strong id="kpiLocations">—</strong><small>Normalised locations</small></div>
     </article>
     <article class="kpi-card violet">
       <div class="kpi-icon">✣</div>
-      <div><span>PATOGEN / ORGANISMA</span><strong id="kpiFindings">0</strong><small>Distinct findings</small></div>
+      <div><span>PATOGEN / ORGANISMA</span><strong id="kpiFindings">—</strong><small>Distinct findings</small></div>
     </article>
     <article class="quality-card">
       <div class="quality-shield">◇</div>
-      <div class="quality-main"><span>DATA QUALITY</span><strong id="qualityCoverage">0%</strong><small>Evidence Coverage</small></div>
-      <div class="quality-mini"><b id="qualityVerified">0</b><span>VERIFIED</span></div>
-      <div class="quality-mini"><b id="qualityPending">0</b><span>PENDING</span></div>
+      <div class="quality-main"><span>DATA QUALITY</span><strong id="qualityCoverage">—</strong><small>Evidence Coverage</small></div>
+      <div class="quality-mini"><b id="qualityVerified">—</b><span>VERIFIED</span></div>
+      <div class="quality-mini"><b id="qualityPending">—</b><span>PENDING</span></div>
     </article>
   </section>
 
